@@ -6,10 +6,9 @@ import { AppLayout } from "./AppLayout";
 import { useAuth } from "../auth/AuthProvider";
 
 const NAV = [
-  { to: "/", label: "Home" },
-  { to: "/how-it-works", label: "How It Works" },
-  { to: "/model-performance", label: "Model Performance" },
-  { to: "/security-privacy", label: "Security & Privacy" },
+  { to: "/how-it-works", label: "How it works" },
+  { to: "/model-performance", label: "Model" },
+  { to: "/security-privacy", label: "Privacy" },
   { to: "/about", label: "About" },
 ];
 
@@ -26,100 +25,80 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const { status } = useAuth();
+  const authed = status === "authenticated";
 
   useEffect(() => {
     setOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  const authed = status === "authenticated";
+  const navClass = ({ isActive }: { isActive: boolean }) =>
+    `rounded-md px-3 py-2 text-[0.9375rem] font-semibold transition-colors ${
+      isActive ? "text-accent" : "text-text-dim hover:text-text"
+    }`;
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-bg">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface focus:px-4 focus:py-2 focus:text-accent"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold focus:text-accent"
       >
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link to="/" aria-label="ThreatLens AI home">
+      <header className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link to="/" aria-label="ThreatLens AI home" className="rounded-md">
             <Logo compact />
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-            {NAV.slice(1).map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `rounded-md px-3 py-2 text-sm transition-colors ${
-                    isActive
-                      ? "bg-surface-2 text-accent"
-                      : "text-text-dim hover:bg-surface hover:text-text"
-                  }`
-                }
-              >
+          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+            {NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} className={navClass}>
                 {item.label}
               </NavLink>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {authed ? (
-              <Link
-                to="/app"
-                className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent/85"
-              >
+              <Link to="/app" className="btn btn-primary btn-sm">
                 Open workspace
               </Link>
             ) : (
               <>
-                <Link
-                  to="/login"
-                  className="rounded-md px-3 py-2 text-sm text-text-dim transition-colors hover:bg-surface hover:text-text"
-                >
+                <Link to="/login" className="btn btn-ghost btn-sm hidden sm:inline-flex">
                   Sign in
                 </Link>
-                <Link
-                  to="/app/scanner"
-                  className="hidden rounded-md border border-accent/40 bg-accent/10 px-4 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent/20 sm:inline-block"
-                >
-                  Get Started
+                <Link to="/app/scanner" className="btn btn-primary btn-sm">
+                  Check a link
                 </Link>
               </>
             )}
             <button
               type="button"
-              className="rounded-md p-2 text-text-dim hover:bg-surface hover:text-text lg:hidden"
+              className="btn btn-ghost btn-sm px-2.5 md:hidden"
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? "Close menu" : "Open menu"}
               onClick={() => setOpen((v) => !v)}
             >
-              {open ? <X size={20} /> : <Menu size={20} />}
+              {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
             </button>
           </div>
         </div>
 
         {open && (
-          <nav
-            id="mobile-nav"
-            aria-label="Mobile"
-            className="border-t border-border bg-bg lg:hidden"
-          >
-            <ul className="mx-auto max-w-6xl px-4 py-2 sm:px-6">
-              {NAV.map((item) => (
+          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border bg-surface md:hidden">
+            <ul className="mx-auto max-w-[1200px] space-y-1 px-4 py-3 sm:px-6">
+              {[{ to: "/", label: "Home" }, ...NAV].map((item) => (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
+                    end
                     className={({ isActive }) =>
-                      `block rounded-md px-3 py-2.5 text-sm ${
-                        isActive
-                          ? "bg-surface-2 text-accent"
-                          : "text-text-dim hover:bg-surface hover:text-text"
+                      `block rounded-md px-3 py-2.5 font-semibold ${
+                        isActive ? "bg-accent-soft text-accent" : "text-text hover:bg-surface-2"
                       }`
                     }
                   >
@@ -127,20 +106,9 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
                   </NavLink>
                 </li>
               ))}
-              <li>
-                <Link
-                  to={authed ? "/app" : "/app/scanner"}
-                  className="mt-2 block rounded-md bg-accent px-3 py-2.5 text-center text-sm font-semibold text-bg"
-                >
-                  {authed ? "Open workspace" : "Get Started"}
-                </Link>
-              </li>
               {!authed && (
-                <li>
-                  <Link
-                    to="/login"
-                    className="mt-2 block rounded-md border border-border-strong bg-surface-2 px-3 py-2.5 text-center text-sm text-text"
-                  >
+                <li className="pt-2">
+                  <Link to="/login" className="btn btn-secondary w-full">
                     Sign in
                   </Link>
                 </li>
@@ -154,64 +122,38 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="mt-auto border-t border-border bg-bg-deep">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-4">
-          <div className="md:col-span-2">
+      <footer className="mt-auto border-t border-border bg-surface">
+        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
+          <div>
             <Logo />
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-text-dim">
-              A student-built cybersecurity prototype from the School of
-              Computing &amp; Informatics, Albukhary International University,
-              developed for the MMC Upstart 2026 Catalyst competition. It
-              screens URLs with an explainable machine-learning model — it is
-              an assistive tool, not a definitive security verdict.
+            <p className="mt-4 max-w-md text-[0.9375rem] text-text-dim">
+              A research project from the School of Computing &amp; Informatics, Albukhary International
+              University. ThreatLens is an assistive screening tool: it helps you judge a link, it does not
+              certify one.
             </p>
           </div>
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-faint">
-              Product
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li><Link className="text-text-dim hover:text-accent" to="/how-it-works">How It Works</Link></li>
-              <li><Link className="text-text-dim hover:text-accent" to="/model-performance">Model Performance</Link></li>
-              <li>
-                <Link className="text-text-dim hover:text-accent" to="/app/scanner">
-                  URL Scanner (account required)
-                </Link>
-              </li>
+            <h2 className="text-[0.9375rem] font-bold text-text">Product</h2>
+            <ul className="mt-3 space-y-2.5 text-[0.9375rem]">
+              <li><Link className="text-text-dim hover:text-accent" to="/app/scanner">Check a link</Link></li>
+              <li><Link className="text-text-dim hover:text-accent" to="/how-it-works">How it works</Link></li>
+              <li><Link className="text-text-dim hover:text-accent" to="/model-performance">Model evaluation</Link></li>
               <li><Link className="text-text-dim hover:text-accent" to="/signup">Create an account</Link></li>
             </ul>
           </div>
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-faint">
-              Transparency
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li><Link className="text-text-dim hover:text-accent" to="/security-privacy">Security &amp; Privacy</Link></li>
-              <li><Link className="text-text-dim hover:text-accent" to="/about">About the Project</Link></li>
-              <li>
-                <a
-                  className="text-text-dim hover:text-accent"
-                  href="/api/docs"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  API Documentation
-                </a>
-              </li>
+            <h2 className="text-[0.9375rem] font-bold text-text">Trust</h2>
+            <ul className="mt-3 space-y-2.5 text-[0.9375rem]">
+              <li><Link className="text-text-dim hover:text-accent" to="/security-privacy">Security and privacy</Link></li>
+              <li><Link className="text-text-dim hover:text-accent" to="/about">About the project</Link></li>
             </ul>
           </div>
         </div>
         <div className="border-t border-border">
-          <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-text-faint sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p>
-              ThreatLens AI — student prototype. No institutional endorsement
-              implied. Not affiliated with MMC or AIU officially.
-            </p>
-            <p className="font-mono">
-              Limitations apply — see Security &amp; Privacy. Never open
-              suspicious links to “check” them.
-            </p>
-          </div>
+          <p className="mx-auto max-w-[1200px] px-4 py-5 text-[0.8125rem] text-text-faint sm:px-6 lg:px-8">
+            Student research prototype. No endorsement by Albukhary International University or MMC is implied. Never
+            open a suspicious link to check it.
+          </p>
         </div>
       </footer>
     </div>

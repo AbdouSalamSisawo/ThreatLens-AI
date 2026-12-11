@@ -1,334 +1,328 @@
+import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useReducedMotion } from "framer-motion";
-import {
-  ArrowRight,
-  BarChart3,
-  BookOpenCheck,
-  Eye,
-  Gauge,
-  History,
-  Lock,
-  ScanSearch,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-  Waypoints,
-} from "lucide-react";
+import { CircleHelp, EyeOff, FileSearch, Scale } from "lucide-react";
 import { Layout } from "../components/Layout";
-import { useAuth } from "../auth/AuthProvider";
+import { CLASSIFICATION_META, CLASSIFICATION_ORDER } from "../components/StatusBadge";
+import { api } from "../services/api";
+import type { ModelInfo } from "../types/api";
 
-/* Restrained network-node visual: a static topology with a slow radar sweep.
-   It communicates "local analysis" — nothing here pretends to query the web. */
-function HeroVisual() {
-  const reduce = useReducedMotion();
-  const nodes = [
-    { cx: 32, cy: 32, r: 3, core: true },
-    { cx: 90, cy: 22, r: 2 },
-    { cx: 140, cy: 48, r: 2.5 },
-    { cx: 72, cy: 86, r: 2 },
-    { cx: 130, cy: 98, r: 2 },
-    { cx: 42, cy: 120, r: 2.5 },
-    { cx: 168, cy: 84, r: 2 },
-    { cx: 106, cy: 128, r: 2 },
-  ];
-  const links: [number, number][] = [
-    [0, 1], [1, 2], [0, 3], [2, 4], [3, 5], [2, 6], [4, 7], [0, 2], [3, 1],
-  ];
+/* The hero specimen: an example link (reserved .example domain, RFC 2606),
+   annotated with signals the model genuinely measures. It is an illustration,
+   labelled as such - never a fabricated scan result. */
+type Segment = { text: string; mark?: string; kind?: "signal" | "domain" };
+const SPECIMEN: Segment[] = [
+  { text: "http://", mark: "a", kind: "signal" },
+  { text: "paypal.com", mark: "b", kind: "signal" },
+  { text: "." },
+  { text: "account-verify.example", mark: "c", kind: "domain" },
+  { text: "/webscr/login.php", mark: "d", kind: "signal" },
+  { text: "?cmd=_login" },
+];
+const ANNOTATIONS = [
+  { mark: "a", title: "No HTTPS", body: "A weak signal on its own: plenty of phishing pages use HTTPS too." },
+  {
+    mark: "b",
+    title: "A brand in the wrong place",
+    body: "“paypal.com” is only a subdomain label here. Brands and domain endings placed before the real domain are a classic disguise.",
+  },
+  {
+    mark: "c",
+    title: "Where the link really goes",
+    body: "The registered domain is account-verify.example. This, not the familiar name in front of it, decides who owns the page.",
+  },
+  { mark: "d", title: "Account wording", body: "Terms like “login” and a server page in the path are common in credential-harvesting links." },
+];
+
+const STEPS = [
+  { title: "You paste a link", body: "Into your private workspace. Nothing is sent to the destination." },
+  { title: "It is read, not visited", body: "The address is put in a canonical form and measured: 57 lexical features." },
+  { title: "A trained model scores it", body: "Gradient-boosted trees estimate how closely it matches known phishing." },
+  { title: "You see the evidence", body: "Each signal’s exact contribution to the score, in plain language." },
+];
+
+function Specimen() {
   return (
-    <svg
-      viewBox="0 0 200 150"
-      className="h-full w-full"
-      role="img"
-      aria-label="Illustration of URLs being analysed locally by the ThreatLens model"
-    >
-      <defs>
-        <linearGradient id="tl-link" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#38D9C3" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#66B9FF" stopOpacity="0.25" />
-        </linearGradient>
-        <radialGradient id="tl-core" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0%" stopColor="#38D9C3" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#38D9C3" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="32" cy="32" r="58" fill="url(#tl-core)" />
-      {links.map(([a, b], i) => (
-        <line
-          key={i}
-          x1={nodes[a].cx}
-          y1={nodes[a].cy}
-          x2={nodes[b].cx}
-          y2={nodes[b].cy}
-          stroke="url(#tl-link)"
-          strokeWidth="1"
-        />
-      ))}
-      {nodes.map((n, i) => (
-        <g key={i}>
-          <circle
-            cx={n.cx}
-            cy={n.cy}
-            r={n.r}
-            fill={n.core ? "#38D9C3" : "#66B9FF"}
-            className={reduce ? "" : i % 3 === 0 ? "pulse-dot" : ""}
-            style={n.core ? { filter: "drop-shadow(0 0 6px rgba(56,217,195,0.8))" } : undefined}
-          />
-        </g>
-      ))}
-      {/* radar sweep over the core node */}
-      <g className={reduce ? "" : "radar-sweep"} style={{ transformOrigin: "32px 32px" }}>
-        <line x1="32" y1="32" x2="90" y2="32" stroke="#38D9C3" strokeOpacity="0.55" strokeWidth="1.5" />
-        <circle cx="32" cy="32" r="14" fill="none" stroke="#38D9C3" strokeOpacity="0.3" strokeWidth="1" />
-        <circle cx="32" cy="32" r="24" fill="none" stroke="#38D9C3" strokeOpacity="0.18" strokeWidth="1" />
-        <circle cx="32" cy="32" r="34" fill="none" stroke="#38D9C3" strokeOpacity="0.1" strokeWidth="1" />
-      </g>
-    </svg>
+    <figure className="panel overflow-hidden" aria-labelledby="specimen-caption">
+      <div className="border-b border-border px-5 py-6 sm:px-8 sm:py-8">
+        <p className="font-mono text-[1.0625rem] leading-[2.4] text-text [overflow-wrap:normal] [word-break:normal] sm:text-[1.25rem] lg:text-[1.375rem]">
+          {SPECIMEN.map((s, i) =>
+            s.mark ? (
+              <Fragment key={i}>
+              <span className="whitespace-nowrap">
+                <span
+                  className={
+                    s.kind === "domain"
+                      ? "font-bold text-text underline decoration-text decoration-2 underline-offset-[6px]"
+                      : "rounded-[4px] bg-accent-soft px-1 text-accent-strong"
+                  }
+                >
+                  {s.text}
+                </span>
+                <sup
+                  aria-label={`signal ${s.mark}`}
+                  className="ml-0.5 font-sans text-[0.75rem] font-bold text-accent sm:text-[0.8125rem]"
+                >
+                  {s.mark}
+                </sup>
+              </span>
+              <wbr />
+              </Fragment>
+            ) : (
+              <Fragment key={i}>
+                <span className="whitespace-nowrap text-text-faint">{s.text}</span>
+                <wbr />
+              </Fragment>
+            ),
+          )}
+        </p>
+      </div>
+      <ol className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {ANNOTATIONS.map((a) => (
+          <li key={a.mark} className="bg-surface px-5 py-5 sm:px-6">
+            <p className="flex items-baseline gap-2 font-bold text-text">
+              <span className="text-[0.8125rem] font-bold text-accent" aria-hidden>
+                {a.mark}
+              </span>
+              {a.title}
+            </p>
+            <p className="mt-1.5 text-[0.9375rem] text-text-dim">{a.body}</p>
+          </li>
+        ))}
+      </ol>
+      <figcaption id="specimen-caption" className="border-t border-border bg-surface-2 px-5 py-3 text-[0.8125rem] text-text-faint sm:px-8">
+        An example link written for illustration, not a real scan. The model weighs 57 such signals together; no single
+        one decides the verdict.
+      </figcaption>
+    </figure>
   );
 }
 
-const PIPELINE = [
-  { step: 1, title: "Submit a URL", desc: "You paste a link into the scanner." },
-  { step: 2, title: "Validate & parse", desc: "The backend re-validates the input and parses its structure. The site is never visited." },
-  { step: 3, title: "Extract features", desc: "57 lexical characteristics — lengths, tokens, encoding, hostname structure — are computed locally." },
-  { step: 4, title: "Run the model", desc: "A trained tree-ensemble classifier scores the feature vector and outputs an estimated probability." },
-  { step: 5, title: "Explain the result", desc: "Exact per-feature contributions and observed signals show why the decision was made." },
-  { step: 6, title: "Guide the response", desc: "Proportionate safety recommendations follow the evidence — never “open the link to check”." },
-];
+function VerdictScale() {
+  return (
+    <div>
+      {/* The 0-100 score scale, drawn to proportion with the real band edges */}
+      <div className="relative" aria-hidden>
+        <div className="flex h-3 overflow-hidden rounded-full">
+          <div className="bg-ok" style={{ width: "50%" }} />
+          <div className="bg-warn" style={{ width: "30%" }} />
+          <div className="bg-danger" style={{ width: "20%" }} />
+        </div>
+        <div className="relative mt-2 h-5 text-[0.8125rem] text-text-faint">
+          <span className="absolute left-0">0</span>
+          <span className="absolute left-1/2 -translate-x-1/2">50</span>
+          <span className="absolute left-[80%] -translate-x-1/2">80</span>
+          <span className="absolute right-0">100</span>
+        </div>
+      </div>
+      <ul className="mt-6 grid gap-6 md:grid-cols-3">
+        {CLASSIFICATION_ORDER.map((c) => {
+          const m = CLASSIFICATION_META[c];
+          return (
+            <li key={c}>
+              <p className={`flex items-center gap-2 font-bold ${m.text}`}>
+                <m.icon size={18} aria-hidden />
+                {m.label}
+                <span className="font-normal text-text-faint">{m.range}</span>
+              </p>
+              <p className="mt-1.5 text-[0.9375rem] text-text-dim">{m.meaning}</p>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-6 flex gap-2 rounded-[var(--radius-control)] bg-neutral-soft px-4 py-3 text-[0.9375rem] text-text-dim">
+        <CircleHelp size={18} className="mt-0.5 shrink-0 text-neutral" aria-hidden />
+        <span>
+          Scores between 35 and 65 are also marked <strong className="text-text">uncertain</strong>: the model is close to
+          its decision line, so treat the result as inconclusive.
+        </span>
+      </p>
+    </div>
+  );
+}
 
-const FEATURES = [
-  { icon: ScanSearch, title: "ML-based URL classification", desc: "A tree-ensemble model trained on 11,000+ labelled URLs from a public research corpus scores every submission." },
-  { icon: Eye, title: "Explainable indicators", desc: "Observed characteristics and exact feature contributions — no black box, no invented evidence." },
-  { icon: BarChart3, title: "Model performance transparency", desc: "Real held-out evaluation metrics, confusion matrix, and honest generalisation checks are published, not promised." },
-  { icon: Lock, title: "Privacy-conscious processing", desc: "URL strings are analysed locally. The destination website is never contacted, and history retention is configurable." },
-  { icon: History, title: "Scan history (optional)", desc: "Capped, searchable, deletable history with a privacy-strict disabled mode." },
-  { icon: BookOpenCheck, title: "Phishing awareness", desc: "Every result teaches the signals behind the verdict so users get better at spotting links themselves." },
-];
+function pct(v: number | null | undefined) {
+  return v == null ? "—" : `${Math.round(v * 100)}%`;
+}
+
+function Evaluation() {
+  const [info, setInfo] = useState<ModelInfo | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "unavailable">("loading");
+  useEffect(() => {
+    api
+      .modelInfo()
+      .then((m) => {
+        setInfo(m);
+        setState(m.evaluation_available ? "ready" : "unavailable");
+      })
+      .catch(() => setState("unavailable"));
+  }, []);
+
+  if (state === "loading") {
+    return <p className="text-text-faint" role="status">Loading the current model’s evaluation…</p>;
+  }
+  if (state === "unavailable" || !info || !("recall" in info.test_metrics)) {
+    return (
+      <p className="measure text-lg text-text-dim">
+        The current model’s evaluation is not available right now. ThreatLens only shows figures produced by the
+        deployed model’s own test run, so nothing is displayed in their place.
+      </p>
+    );
+  }
+  const t = info.test_metrics;
+  const cm = t.confusion_matrix;
+  const tested = cm.tn + cm.fp + cm.fn + cm.tp;
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
+      <p className="measure text-[1.375rem] leading-snug text-text sm:text-[1.625rem]">
+        Tested on <strong>{tested.toLocaleString()} links from domains it had never seen</strong>, the current model
+        caught <strong>{pct(t.recall)}</strong> of the phishing links, and{" "}
+        <strong>{pct(t.precision)}</strong> of the links it flagged were phishing.
+      </p>
+      <div className="space-y-3 text-[0.9375rem] text-text-dim">
+        <p>
+          It also missed {cm.fn.toLocaleString()} phishing links and wrongly flagged {cm.fp.toLocaleString()} legitimate
+          ones. Both kinds of error are published, because both matter.
+        </p>
+        <p>
+          Model {info.model_version}, test PR-AUC {t.pr_auc?.toFixed(3) ?? "—"}.{" "}
+          <Link to="/model-performance" className="link">
+            Read the full evaluation
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export function LandingPage() {
-  const { status } = useAuth();
-  const authed = status === "authenticated";
-
   return (
     <Layout>
-      {/* Hero */}
-      <section className="grid-bg border-b border-border">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:py-20">
+      {/* Hero: the headline, then the annotated specimen across the full width */}
+      <section aria-labelledby="hero-title" className="mx-auto max-w-[1200px] px-4 pb-14 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
+        <h1
+          id="hero-title"
+          className="max-w-[18ch] text-[2.375rem] font-bold leading-[1.08] tracking-[-0.02em] text-text sm:text-[3rem] lg:text-[3.5rem]"
+        >
+          Look closely at a link before you trust it.
+        </h1>
+        <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <p className="max-w-[60ch] text-lg text-text-dim sm:text-[1.1875rem]">
+            ThreatLens reads a URL’s structure with a machine-learning model and shows you exactly which signals shaped
+            its verdict. The link itself is never opened.
+          </p>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link to="/app/scanner" className="btn btn-primary">
+              Check a link
+            </Link>
+            <Link to="/how-it-works" className="btn btn-secondary">
+              How it works
+            </Link>
+          </div>
+        </div>
+        <div className="mt-12">
+          <Specimen />
+        </div>
+      </section>
+
+      {/* What a verdict means */}
+      <section aria-labelledby="scale-title" className="border-t border-border bg-surface">
+        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-8 lg:py-20">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-xs text-accent">
-              <Sparkles size={12} aria-hidden />
-              Student-built · MMC Upstart 2026 Catalyst
-            </p>
-            <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight text-text sm:text-5xl">
-              See the Signals Behind{" "}
-              <span className="text-accent">Suspicious Links.</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-text-dim sm:text-lg">
-              Analyse a URL, understand the warning signs, and make a more
-              informed decision before you interact with a suspicious link —
-              inside your own private security workspace.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                to={authed ? "/app/scanner" : "/signup"}
-                className="inline-flex items-center gap-2 rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-bg transition-colors hover:bg-accent/85"
-              >
-                <ScanSearch size={16} aria-hidden />
-                {authed ? "Open the scanner" : "Get Started — create your workspace"}
-              </Link>
-              {!authed && (
-                <Link
-                  to="/login"
-                  className="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface-2 px-6 py-3 text-sm font-medium text-text transition-colors hover:bg-border/30"
-                >
-                  Sign in
-                </Link>
-              )}
-            </div>
-            <p className="mt-3 text-xs text-text-faint">
-              Free student prototype · Your scans stay private to your account ·
-              The destination website is never contacted.
+            <h2 id="scale-title" className="text-[1.75rem] font-bold leading-tight text-text">
+              Three verdicts, each with a plain meaning
+            </h2>
+            <p className="mt-3 text-text-dim">
+              The model returns a score from 0 to 100. ThreatLens turns it into one of three verdicts, always shown with
+              its label and icon, never colour alone.
             </p>
           </div>
-          <div className="mx-auto hidden w-full max-w-sm lg:block" aria-hidden>
-            <div className="panel ticks p-4">
-              <div className="panel-inset h-64 p-2">
-                <HeroVisual />
-              </div>
-              <p className="mt-3 text-center font-mono text-[11px] text-text-faint">
-                local lexical analysis · no destination fetching
-              </p>
-            </div>
-          </div>
+          <VerdictScale />
         </div>
       </section>
 
-      {/* Labelled illustrative preview (no live scanning on the public page) */}
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <IllustrativePreview />
-        <div className="mt-6 flex flex-col items-center gap-3 text-center">
-          <p className="max-w-xl text-sm leading-relaxed text-text-dim">
-            The scanner lives inside your account. Create a free workspace to
-            run real analyses with full, saved evidence for every URL.
-          </p>
-          <Link
-            to={authed ? "/app/scanner" : "/signup"}
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-bg transition-colors hover:bg-accent/85"
-          >
-            <ScanSearch size={16} aria-hidden />
-            {authed ? "Scan a URL" : "Analyse your first URL"}
-          </Link>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="border-y border-border bg-bg-deep/60">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <h2 className="text-2xl font-semibold tracking-tight text-text">
-            How it works
+      {/* The pipeline: a real sequence, so it is numbered */}
+      <section aria-labelledby="steps-title" className="border-t border-border">
+        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <h2 id="steps-title" className="text-[1.75rem] font-bold leading-tight text-text">
+            What happens when you check a link
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-dim">
-            The real pipeline, in order. Every stage runs on the server and
-            every claim maps to implemented code.
-          </p>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {PIPELINE.map((p) => (
-              <li key={p.step} className="panel p-5">
-                <span className="font-mono text-xs text-accent">
-                  {String(p.step).padStart(2, "0")}
-                </span>
-                <h3 className="mt-2 text-sm font-semibold text-text">{p.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-text-dim">{p.desc}</p>
+          <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="border-t-2 border-text pt-4">
+                <p className="text-[0.9375rem] font-bold text-accent">Step {i + 1}</p>
+                <h3 className="mt-1 text-lg font-bold text-text">{s.title}</h3>
+                <p className="mt-1.5 text-[0.9375rem] text-text-dim">{s.body}</p>
               </li>
             ))}
           </ol>
-          <Link
-            to="/how-it-works"
-            className="mt-6 inline-flex items-center gap-1.5 text-sm text-info hover:underline"
-          >
-            Full methodology <ArrowRight size={14} aria-hidden />
-          </Link>
+          <p className="mt-8">
+            <Link to="/how-it-works" className="link">
+              Read the full method
+            </Link>
+          </p>
         </div>
       </section>
 
-      {/* Feature overview */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <h2 className="text-2xl font-semibold tracking-tight text-text">
-          What the system actually does
-        </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="panel p-5">
-              <f.icon size={20} className="text-accent" aria-hidden />
-              <h3 className="mt-3 text-sm font-semibold text-text">{f.title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-text-dim">{f.desc}</p>
-            </div>
-          ))}
+      {/* Live evaluation of the deployed model */}
+      <section aria-labelledby="eval-title" className="border-t border-border bg-surface">
+        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <h2 id="eval-title" className="flex items-center gap-2.5 text-[1.75rem] font-bold leading-tight text-text">
+            <Scale size={26} className="text-accent" aria-hidden />
+            Measured, not promised
+          </h2>
+          <div className="mt-6">
+            <Evaluation />
+          </div>
         </div>
       </section>
 
-      {/* Responsible use */}
-      <section className="border-t border-border bg-bg-deep/60">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <div className="panel border-warn/25 p-6 sm:p-8">
-            <div className="flex items-start gap-4">
-              <ShieldAlert size={24} className="mt-1 shrink-0 text-warn" aria-hidden />
-              <div>
-                <h2 className="text-lg font-semibold text-text">Responsible use</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-text-dim">
-                  ThreatLens AI is an <strong className="text-text">assistive screening system</strong>,
-                  not a definitive security verdict. The classifier can make
-                  mistakes, novel phishing techniques may differ from its
-                  training data, and a benign prediction is never a guarantee
-                  that a site is safe. Treat every unexpected link with
-                  caution, verify domains through independently obtained
-                  official sources, and report suspected phishing through your
-                  institution's official process.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <Link
-                    to="/app/scanner"
-                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent/85"
-                  >
-                    <ShieldCheck size={16} aria-hidden />
-                    Analyse a URL
-                  </Link>
-                  <Link
-                    to="/model-performance"
-                    className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm text-text-dim transition-colors hover:text-text"
-                  >
-                    <Gauge size={16} aria-hidden />
-                    See real model metrics
-                  </Link>
-                  <Link
-                    to="/security-privacy"
-                    className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm text-text-dim transition-colors hover:text-text"
-                  >
-                    <Waypoints size={16} aria-hidden />
-                    Security &amp; privacy
-                  </Link>
-                </div>
-              </div>
+      {/* Two commitments */}
+      <section aria-label="Privacy and limits" className="border-t border-border">
+        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:px-8 lg:py-20">
+          <div className="flex gap-4">
+            <EyeOff size={24} className="mt-1 shrink-0 text-accent" aria-hidden />
+            <div>
+              <h2 className="text-xl font-bold text-text">The link is never opened</h2>
+              <p className="mt-2 text-text-dim">
+                ThreatLens measures the text of the address only. It never fetches the page, so checking a link cannot
+                alert whoever sent it or expose you to what it hosts.
+              </p>
+              <Link to="/security-privacy" className="link mt-3 inline-block">
+                Security and privacy
+              </Link>
             </div>
+          </div>
+          <div className="flex gap-4">
+            <FileSearch size={24} className="mt-1 shrink-0 text-accent" aria-hidden />
+            <div>
+              <h2 className="text-xl font-bold text-text">A verdict is evidence, not proof</h2>
+              <p className="mt-2 text-text-dim">
+                The model can be wrong in both directions, and a “likely benign” link is not certified safe. Use the
+                evidence to decide, and report suspected phishing through your institution.
+              </p>
+              <Link to="/about" className="link mt-3 inline-block">
+                About the project
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Get started" className="border-t border-border bg-text">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <p className="max-w-[40ch] text-[1.375rem] font-bold leading-snug text-white">
+            Got a link you are unsure about? Check it in your private workspace.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/signup" className="btn bg-white text-text hover:bg-accent-soft">
+              Create a free account
+            </Link>
+            <Link to="/login" className="btn border-white/40 text-white hover:bg-white/10">
+              Sign in
+            </Link>
           </div>
         </div>
       </section>
     </Layout>
-  );
-}
-
-/* Clearly-labelled illustrative preview - NOT a real scan, not counted. */
-function IllustrativePreview() {
-  return (
-    <div className="panel relative overflow-hidden p-5 sm:p-6">
-      <span className="absolute right-4 top-4 rounded-full border border-warn/40 bg-warn/10 px-3 py-1 text-[11px] font-medium text-warn">
-        Illustrative example — not a real scan
-      </span>
-      <h2 className="text-sm font-semibold text-text">What a result looks like</h2>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <div className="panel-inset p-4">
-          <p className="font-mono text-xs text-text-dim url-text">
-            http://secure-login.verify-account.example.com/webscr/confirm
-          </p>
-          <div className="mt-3 flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-md border border-danger/40 bg-danger/10 px-3 py-1.5 text-sm font-medium text-danger">
-              <ShieldAlert size={15} aria-hidden /> High risk
-            </span>
-            <span className="font-mono text-2xl font-semibold text-danger">91<span className="text-xs text-text-faint">/100</span></span>
-          </div>
-          <p className="mt-3 text-xs leading-relaxed text-text-dim">
-            Example observation: “A well-known brand token appears in the URL
-            but not in the actual registrable domain — a common impersonation
-            pattern.”
-          </p>
-        </div>
-        <div className="panel-inset p-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-text-faint">
-            Model evidence (example)
-          </p>
-          <div className="mt-3 space-y-2.5">
-            {[
-              ["Security-themed wording", 82, "toward phishing"],
-              ["Deep subdomain nesting", 64, "toward phishing"],
-              ["No HTTPS", 41, "toward phishing"],
-            ].map(([label, w, dir]) => (
-              <div key={label as string}>
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-text">{label}</span>
-                  <span className="text-danger">{dir}</span>
-                </div>
-                <div className="mt-1 h-1.5 rounded-full bg-border">
-                  <div className="h-full rounded-full bg-danger/80" style={{ width: `${w}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-      <p className="mt-4 text-xs text-text-faint">
-        This panel is a static illustration for first-time visitors — not live
-        output. Sign in to run real scans; results come only from the actual
-        trained model.
-      </p>
-    </div>
   );
 }
