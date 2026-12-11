@@ -140,19 +140,19 @@ export function SignupPage() {
 
   if (confirmSent) {
     return (
-      <div className="grid-bg flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
         <div className="w-full max-w-md">
           <div className="mb-8 flex justify-center">
             <Link to="/" aria-label="ThreatLens AI home">
               <Logo />
             </Link>
           </div>
-          <div className="panel ticks p-8 text-center">
+          <div className="panel p-8 text-center">
             <MailCheck className="mx-auto text-accent" size={40} aria-hidden />
-            <h1 className="mt-4 text-xl font-semibold text-text">
+            <h1 className="mt-4 text-[1.375rem] font-bold text-text">
               Confirm your email address
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-text-dim">
+            <p className="mt-3 text-[0.9375rem] text-text-dim">
               We sent a confirmation link to{" "}
               <span className="font-medium text-text">{confirmedEmail}</span>.
               Open that link to activate your account, then sign in below.
@@ -164,7 +164,7 @@ export function SignupPage() {
             </p>
             <Link
               to={`/login${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`}
-              className="mt-6 inline-block rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg hover:bg-accent/85"
+              className="btn btn-primary mt-6"
             >
               Back to sign in
             </Link>
@@ -175,24 +175,24 @@ export function SignupPage() {
   }
 
   return (
-    <div className="grid-bg flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <Link to="/" aria-label="ThreatLens AI home">
             <Logo />
           </Link>
-          <h1 className="mt-6 text-2xl font-semibold tracking-tight text-text">
+          <h1 className="mt-6 text-[1.75rem] font-bold leading-tight text-text">
             Create your account
           </h1>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-text-dim">
+          <p className="mt-2 max-w-sm text-[0.9375rem] text-text-dim">
             Set up your personal security workspace. Your scans and history
             stay private to your account.
           </p>
         </div>
 
-        <div className="panel ticks p-6 sm:p-8">
+        <div className="panel p-6 sm:p-8">
           {!isSupabaseConfigured() && (
-            <div className="mb-5 rounded-lg border border-warn/40 bg-warn/10 p-3 text-xs leading-relaxed text-warn">
+            <div className="mb-5 rounded-[var(--radius-control)] border border-warn-line bg-warn-soft p-3 text-[0.875rem] text-text">
               <span className="font-semibold">Configuration required:</span>{" "}
               Supabase credentials are missing from this build (see{" "}
               <code className="font-mono">.env.example</code>).
@@ -202,7 +202,7 @@ export function SignupPage() {
           {error && (
             <div
               role="alert"
-              className="mb-5 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
+              className="mb-5 rounded-[var(--radius-control)] border border-danger-line bg-danger-soft p-3 text-[0.9375rem] font-semibold text-danger"
             >
               {error}
             </div>
@@ -213,7 +213,7 @@ export function SignupPage() {
               <div>
                 <label
                   htmlFor="signup-name"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                  className="field-label mb-1.5"
                 >
                   Display name
                 </label>
@@ -225,14 +225,14 @@ export function SignupPage() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="How should we greet you?"
-                  className="panel-inset w-full px-3.5 py-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                  className="input"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="signup-email"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                  className="field-label mb-1.5"
                 >
                   Email address
                 </label>
@@ -244,14 +244,14 @@ export function SignupPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="panel-inset w-full px-3.5 py-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                  className="input"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="signup-password"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                  className="field-label mb-1.5"
                 >
                   Password
                 </label>
@@ -264,13 +264,13 @@ export function SignupPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={`At least ${PASSWORD_MIN} characters, 1 letter + 1 number`}
-                    className="panel-inset w-full px-3.5 py-2.5 pr-11 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                    className="input pr-12"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-2 text-text-dim hover:text-text"
+                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-text-dim hover:bg-surface-2 hover:text-text"
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -280,7 +280,7 @@ export function SignupPage() {
               <div>
                 <label
                   htmlFor="signup-confirm"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                  className="field-label mb-1.5"
                 >
                   Confirm password
                 </label>
@@ -292,7 +292,7 @@ export function SignupPage() {
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   placeholder="Repeat your password"
-                  className="panel-inset w-full px-3.5 py-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                  className="input"
                 />
                 {confirm.length > 0 && (
                   <p
@@ -313,7 +313,7 @@ export function SignupPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent/85 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn btn-primary w-full"
               >
                 {submitting ? (
                   <Loader2 size={16} className="animate-spin" aria-hidden />
@@ -327,7 +327,7 @@ export function SignupPage() {
 
           <div className="my-5 flex items-center gap-3" aria-hidden>
             <span className="h-px flex-1 bg-border" />
-            <span className="font-mono text-[10px] uppercase tracking-widest text-text-faint">
+            <span className="text-[0.8125rem] text-text-faint">
               or
             </span>
             <span className="h-px flex-1 bg-border" />
@@ -337,13 +337,13 @@ export function SignupPage() {
             type="button"
             onClick={handleGoogle}
             disabled={googleConfigured === false}
-            className="flex w-full items-center justify-center gap-3 rounded-lg border border-border-strong bg-surface-2 px-4 py-2.5 text-sm font-medium text-text transition-colors hover:bg-border/30 disabled:cursor-not-allowed disabled:opacity-55"
+            className="btn btn-secondary w-full"
           >
             <GoogleIcon />
             Continue with Google
           </button>
           {googleConfigured === false && (
-            <p className="mt-2.5 flex items-start gap-2 text-xs leading-relaxed text-text-faint">
+            <p className="mt-2.5 flex items-start gap-2 text-[0.875rem] text-text-faint">
               <Info size={13} className="mt-0.5 shrink-0" aria-hidden />
               Google sign-in is not enabled for this ThreatLens project yet —
               it must be configured in the Supabase dashboard (Authentication
@@ -351,18 +351,18 @@ export function SignupPage() {
             </p>
           )}
 
-          <p className="mt-6 text-center text-sm text-text-dim">
+          <p className="mt-6 text-center text-[0.9375rem] text-text-dim">
             Already have an account?{" "}
             <Link
               to={`/login${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`}
-              className="font-medium text-accent hover:text-accent/80"
+              className="link"
             >
               Sign in
             </Link>
           </p>
         </div>
 
-        <p className="mt-6 flex items-center justify-center gap-1.5 text-center font-mono text-[11px] text-text-faint">
+        <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[0.8125rem] text-text-faint">
           <ShieldCheck size={13} aria-hidden />
           Passwords are handled exclusively by Supabase Auth — never stored in
           this application.

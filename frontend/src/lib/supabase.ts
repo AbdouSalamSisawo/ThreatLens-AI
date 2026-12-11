@@ -16,7 +16,7 @@ export class SupabaseConfigError extends Error {
   constructor() {
     super(
       "Supabase is not configured. Set VITE_SUPABASE_URL and " +
-        "VITE_SUPABASE_PUBLISHABLE_KEY in threatlens/frontend/.env " +
+        "VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env " +
         "(see .env.example), then rebuild the frontend.",
     );
     this.name = "SupabaseConfigError";

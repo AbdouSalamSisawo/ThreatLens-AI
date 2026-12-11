@@ -40,7 +40,7 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="grid-bg flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Link to="/" aria-label="ThreatLens AI home">
@@ -48,14 +48,14 @@ export function ResetPasswordPage() {
           </Link>
         </div>
 
-        <div className="panel ticks p-6 sm:p-8">
+        <div className="panel p-6 sm:p-8">
           {done ? (
             <div className="text-center">
               <ShieldCheck className="mx-auto text-ok" size={40} aria-hidden />
-              <h1 className="mt-4 text-xl font-semibold text-text">
+              <h1 className="mt-4 text-[1.375rem] font-bold text-text">
                 Password updated
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-text-dim">
+              <p className="mt-3 text-[0.9375rem] text-text-dim">
                 Your password has been changed. Use it to sign in from now on.
               </p>
               <button
@@ -64,24 +64,24 @@ export function ResetPasswordPage() {
                   await signOut();
                   navigate("/login", { replace: true });
                 }}
-                className="mt-6 inline-block rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg hover:bg-accent/85"
+                className="btn btn-primary mt-6"
               >
                 Continue to sign in
               </button>
             </div>
           ) : (
             <>
-              <h1 className="text-xl font-semibold tracking-tight text-text">
+              <h1 className="text-[1.5rem] font-bold leading-tight text-text">
                 Set a new password
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-text-dim">
+              <p className="mt-2 text-[0.9375rem] text-text-dim">
                 Choose a strong new password for your ThreatLens AI account.
               </p>
 
               {error && (
                 <div
                   role="alert"
-                  className="mt-5 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
+                  className="mt-5 rounded-[var(--radius-control)] border border-danger-line bg-danger-soft p-3 text-[0.9375rem] font-semibold text-danger"
                 >
                   {error}
                 </div>
@@ -92,7 +92,7 @@ export function ResetPasswordPage() {
                   <div className="relative">
                     <label
                       htmlFor="new-password"
-                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                      className="field-label mb-1.5"
                     >
                       New password
                     </label>
@@ -104,7 +104,7 @@ export function ResetPasswordPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={`At least ${PASSWORD_MIN} characters, 1 letter + 1 number`}
-                      className="panel-inset w-full px-3.5 py-2.5 pr-11 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                      className="input pr-12"
                     />
                     <button
                       type="button"
@@ -118,7 +118,7 @@ export function ResetPasswordPage() {
                   <div>
                     <label
                       htmlFor="confirm-password"
-                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                      className="field-label mb-1.5"
                     >
                       Confirm new password
                     </label>
@@ -130,13 +130,13 @@ export function ResetPasswordPage() {
                       value={confirm}
                       onChange={(e) => setConfirm(e.target.value)}
                       placeholder="Repeat your new password"
-                      className="panel-inset w-full px-3.5 py-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                      className="input"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent/85 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn btn-primary w-full"
                   >
                     {submitting && (
                       <Loader2 size={16} className="animate-spin" aria-hidden />

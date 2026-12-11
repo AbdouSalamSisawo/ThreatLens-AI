@@ -111,24 +111,24 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid-bg flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <Link to="/" aria-label="ThreatLens AI home">
             <Logo />
           </Link>
-          <h1 className="mt-6 text-2xl font-semibold tracking-tight text-text">
+          <h1 className="mt-6 text-[1.75rem] font-bold leading-tight text-text">
             Welcome back
           </h1>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-text-dim">
+          <p className="mt-2 max-w-sm text-[0.9375rem] text-text-dim">
             Sign in to access your personal security workspace: your scanner,
             scan history and account settings.
           </p>
         </div>
 
-        <div className="panel ticks p-6 sm:p-8">
+        <div className="panel p-6 sm:p-8">
           {!isSupabaseConfigured() && (
-            <div className="mb-5 rounded-lg border border-warn/40 bg-warn/10 p-3 text-xs leading-relaxed text-warn">
+            <div className="mb-5 rounded-[var(--radius-control)] border border-warn-line bg-warn-soft p-3 text-[0.875rem] text-text">
               <span className="font-semibold">Configuration required:</span>{" "}
               Supabase credentials are missing from this build. Copy{" "}
               <code className="font-mono">.env.example</code> to{" "}
@@ -141,7 +141,7 @@ export function LoginPage() {
           {error && (
             <div
               role="alert"
-              className="mb-5 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
+              className="mb-5 rounded-[var(--radius-control)] border border-danger-line bg-danger-soft p-3 text-[0.9375rem] font-semibold text-danger"
             >
               {error}
             </div>
@@ -149,7 +149,7 @@ export function LoginPage() {
           {notice && !error && (
             <div
               role="status"
-              className="mb-5 rounded-lg border border-info/40 bg-info/10 p-3 text-sm text-info"
+              className="mb-5 rounded-[var(--radius-control)] border border-accent/25 bg-accent-soft/60 p-3 text-[0.9375rem] text-text"
             >
               {notice}
             </div>
@@ -160,7 +160,7 @@ export function LoginPage() {
               <div>
                 <label
                   htmlFor="login-email"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                  className="field-label mb-1.5"
                 >
                   Email address
                 </label>
@@ -172,7 +172,7 @@ export function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="panel-inset w-full px-3.5 py-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                  className="input"
                 />
               </div>
 
@@ -180,13 +180,13 @@ export function LoginPage() {
                 <div className="mb-1.5 flex items-center justify-between">
                   <label
                     htmlFor="login-password"
-                    className="block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                    className="field-label"
                   >
                     Password
                   </label>
                   <Link
                     to="/forgot-password"
-                    className="text-xs text-accent hover:text-accent/80"
+                    className="link text-[0.875rem]"
                   >
                     Forgot password?
                   </Link>
@@ -200,13 +200,13 @@ export function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Your password"
-                    className="panel-inset w-full px-3.5 py-2.5 pr-11 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                    className="input pr-12"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-2 text-text-dim hover:text-text"
+                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-text-dim hover:bg-surface-2 hover:text-text"
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -216,21 +216,21 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent/85 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn btn-primary w-full"
               >
                 {submitting ? (
                   <Loader2 size={16} className="animate-spin" aria-hidden />
                 ) : (
                   <LogIn size={16} aria-hidden />
                 )}
-                {submitting ? "Signing in…" : "Sign In"}
+                {submitting ? "Signing in…" : "Sign in"}
               </button>
             </div>
           </form>
 
           <div className="my-5 flex items-center gap-3" aria-hidden>
             <span className="h-px flex-1 bg-border" />
-            <span className="font-mono text-[10px] uppercase tracking-widest text-text-faint">
+            <span className="text-[0.8125rem] text-text-faint">
               or
             </span>
             <span className="h-px flex-1 bg-border" />
@@ -240,13 +240,13 @@ export function LoginPage() {
             type="button"
             onClick={handleGoogle}
             disabled={googleConfigured === false}
-            className="flex w-full items-center justify-center gap-3 rounded-lg border border-border-strong bg-surface-2 px-4 py-2.5 text-sm font-medium text-text transition-colors hover:bg-border/30 disabled:cursor-not-allowed disabled:opacity-55"
+            className="btn btn-secondary w-full"
           >
             <GoogleIcon />
             Continue with Google
           </button>
           {googleConfigured === false && (
-            <p className="mt-2.5 flex items-start gap-2 text-xs leading-relaxed text-text-faint">
+            <p className="mt-2.5 flex items-start gap-2 text-[0.875rem] text-text-faint">
               <Info size={13} className="mt-0.5 shrink-0" aria-hidden />
               Google sign-in is not enabled for this ThreatLens project yet. It
               must be configured once in the Supabase dashboard (Authentication
@@ -254,18 +254,18 @@ export function LoginPage() {
             </p>
           )}
 
-          <p className="mt-6 text-center text-sm text-text-dim">
+          <p className="mt-6 text-center text-[0.9375rem] text-text-dim">
             New to ThreatLens AI?{" "}
             <Link
               to={`/signup${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`}
-              className="font-medium text-accent hover:text-accent/80"
+              className="link"
             >
               Create an account
             </Link>
           </p>
         </div>
 
-        <p className="mt-6 flex items-center justify-center gap-1.5 text-center font-mono text-[11px] text-text-faint">
+        <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[0.8125rem] text-text-faint">
           <ShieldCheck size={13} aria-hidden />
           Sessions are handled by Supabase Auth. Never share your password.
         </p>

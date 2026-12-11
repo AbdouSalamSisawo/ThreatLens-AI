@@ -123,7 +123,7 @@ export function AuthCallbackPage() {
         <div className="mb-8 flex justify-center">
           <Logo />
         </div>
-        <div className="panel ticks p-8 text-center">
+        <div className="panel p-8 text-center">
           {outcome.kind === "working" && (
             <>
               <Loader2
@@ -132,7 +132,7 @@ export function AuthCallbackPage() {
                 aria-hidden
               />
               <p
-                className="mt-4 font-mono text-xs uppercase tracking-widest text-text-dim"
+                className="mt-4 text-[0.9375rem] font-semibold text-text-dim"
                 role="status"
                 aria-live="polite"
               >
@@ -142,7 +142,7 @@ export function AuthCallbackPage() {
           )}
           {outcome.kind === "recovery" && (
             <p
-              className="font-mono text-xs uppercase tracking-widest text-text-dim"
+              className="text-[0.9375rem] font-semibold text-text-dim"
               role="status"
             >
               Opening password reset…
@@ -154,19 +154,19 @@ export function AuthCallbackPage() {
               <h1 className="mt-4 text-lg font-semibold text-text">
                 Sign-in could not be completed
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-text-dim">
+              <p className="mt-3 text-[0.9375rem] text-text-dim">
                 {outcome.message}
               </p>
               <div className="mt-6 flex items-center justify-center gap-3">
                 <Link
                   to="/login"
-                  className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg hover:bg-accent/85"
+                  className="btn btn-primary"
                 >
                   Back to sign in
                 </Link>
                 <Link
                   to="/"
-                  className="rounded-lg border border-border-strong bg-surface-2 px-5 py-2.5 text-sm font-medium text-text hover:bg-border/30"
+                  className="btn btn-secondary"
                 >
                   Go to homepage
                 </Link>

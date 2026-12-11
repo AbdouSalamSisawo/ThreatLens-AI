@@ -1,21 +1,25 @@
-import { Link } from "react-router-dom";
+import { SearchX } from "lucide-react";
 import { Layout } from "../components/Layout";
+import { ButtonLink, EmptyState } from "../components/ui";
 
 export function NotFoundPage() {
   return (
     <Layout>
-      <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-24 text-center">
-        <p className="font-mono text-5xl font-semibold text-accent">404</p>
-        <h1 className="mt-4 text-xl font-semibold text-text">Page not found</h1>
-        <p className="mt-2 max-w-sm text-sm text-text-dim">
-          The page you requested does not exist in this application.
-        </p>
-        <Link
-          to="/"
-          className="mt-6 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg hover:bg-accent/85"
-        >
-          Back to home
-        </Link>
+      <div className="mx-auto max-w-[760px] px-4 py-20 sm:px-6">
+        <div className="panel">
+          <EmptyState
+            icon={SearchX}
+            title="This page does not exist"
+            action={
+              <div className="flex flex-wrap justify-center gap-3">
+                <ButtonLink to="/" variant="primary">Go to the home page</ButtonLink>
+                <ButtonLink to="/app/scanner" variant="secondary">Check a link</ButtonLink>
+              </div>
+            }
+          >
+            The address may be mistyped, or the page may have moved.
+          </EmptyState>
+        </div>
       </div>
     </Layout>
   );

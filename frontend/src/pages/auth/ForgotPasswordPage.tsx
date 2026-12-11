@@ -38,7 +38,7 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="grid-bg flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Link to="/" aria-label="ThreatLens AI home">
@@ -46,14 +46,14 @@ export function ForgotPasswordPage() {
           </Link>
         </div>
 
-        <div className="panel ticks p-6 sm:p-8">
+        <div className="panel p-6 sm:p-8">
           {sent ? (
             <div className="text-center">
               <MailCheck className="mx-auto text-accent" size={40} aria-hidden />
-              <h1 className="mt-4 text-xl font-semibold text-text">
+              <h1 className="mt-4 text-[1.375rem] font-bold text-text">
                 Check your inbox
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-text-dim">
+              <p className="mt-3 text-[0.9375rem] text-text-dim">
                 If an account exists for{" "}
                 <span className="font-medium text-text">{email}</span>, a
                 password-reset link is on its way. Open the link to set a new
@@ -72,10 +72,10 @@ export function ForgotPasswordPage() {
             </div>
           ) : (
             <>
-              <h1 className="text-xl font-semibold tracking-tight text-text">
+              <h1 className="text-[1.5rem] font-bold leading-tight text-text">
                 Reset your password
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-text-dim">
+              <p className="mt-2 text-[0.9375rem] text-text-dim">
                 Enter the email address on your account and we will send a
                 secure reset link.
               </p>
@@ -83,7 +83,7 @@ export function ForgotPasswordPage() {
               {error && (
                 <div
                   role="alert"
-                  className="mt-5 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
+                  className="mt-5 rounded-[var(--radius-control)] border border-danger-line bg-danger-soft p-3 text-[0.9375rem] font-semibold text-danger"
                 >
                   {error}
                 </div>
@@ -92,7 +92,7 @@ export function ForgotPasswordPage() {
               <form onSubmit={handleSubmit} noValidate className="mt-5">
                 <label
                   htmlFor="reset-email"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                  className="field-label mb-1.5"
                 >
                   Email address
                 </label>
@@ -104,12 +104,12 @@ export function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="panel-inset w-full px-3.5 py-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                  className="input"
                 />
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent/85 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn btn-primary mt-4 w-full"
                 >
                   {submitting ? (
                     <Loader2 size={16} className="animate-spin" aria-hidden />
@@ -120,9 +120,9 @@ export function ForgotPasswordPage() {
                 </button>
               </form>
 
-              <p className="mt-6 text-center text-sm text-text-dim">
+              <p className="mt-6 text-center text-[0.9375rem] text-text-dim">
                 Remembered it?{" "}
-                <Link to="/login" className="font-medium text-accent hover:text-accent/80">
+                <Link to="/login" className="link">
                   Sign in
                 </Link>
               </p>
