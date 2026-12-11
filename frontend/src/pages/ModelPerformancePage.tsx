@@ -24,8 +24,9 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
 }
 
 function Table({ caption, head, rows }: { caption: string; head: string[]; rows: (React.ReactNode[] & { key?: string })[] }) {
+  // Focusable and labelled so keyboard users can scroll it on narrow screens (WCAG 2.1.1).
   return (
-    <div className="slim-scroll overflow-x-auto">
+    <div className="slim-scroll overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full min-w-[480px] text-left text-[0.9375rem]">
         <caption className="sr-only">{caption}</caption>
         <thead className="border-b border-border text-[0.875rem] text-text-faint">

@@ -154,45 +154,29 @@ export function SettingsPage() {
         )}
 
         <dl className="mt-5 grid gap-4 text-[0.9375rem] sm:grid-cols-2">
-          <div className="flex items-start gap-2.5">
-            <AtSign size={16} className="mt-0.5 text-text-faint" aria-hidden />
-            <div className="min-w-0">
-              <dt className="text-[0.875rem] text-text-faint">Email</dt>
-              <dd className="truncate text-text">{email}</dd>
-            </div>
+          <div className="min-w-0">
+            <dt className="flex items-center gap-2 text-[0.875rem] text-text-faint">
+              <AtSign size={16} aria-hidden /> Email
+            </dt>
+            <dd className="truncate pl-6 text-text">{email}</dd>
           </div>
-          <div className="flex items-start gap-2.5">
-            <ShieldCheck size={16} className="mt-0.5 text-text-faint" aria-hidden />
-            <div>
-              <dt className="text-[0.875rem] text-text-faint">
-                Sign-in method
-              </dt>
-              <dd className="text-text">{providerLabel(user)}</dd>
-            </div>
+          <div>
+            <dt className="flex items-center gap-2 text-[0.875rem] text-text-faint">
+              <ShieldCheck size={16} aria-hidden /> Sign-in method
+            </dt>
+            <dd className="pl-6 text-text">{providerLabel(user)}</dd>
           </div>
-          <div className="flex items-start gap-2.5">
-            <CalendarDays size={16} className="mt-0.5 text-text-faint" aria-hidden />
-            <div>
-              <dt className="text-[0.875rem] text-text-faint">
-                Member since
-              </dt>
-              <dd className="text-text">{createdAt ?? "Not available"}</dd>
-            </div>
+          <div>
+            <dt className="flex items-center gap-2 text-[0.875rem] text-text-faint">
+              <CalendarDays size={16} aria-hidden /> Member since
+            </dt>
+            <dd className="pl-6 text-text">{createdAt ?? "Not available"}</dd>
           </div>
-          <div className="flex items-start gap-2.5">
-            <CheckCircle2
-              size={16}
-              className={`mt-0.5 ${emailVerified(user) ? "text-ok" : "text-warn"}`}
-              aria-hidden
-            />
-            <div>
-              <dt className="text-[0.875rem] text-text-faint">
-                Email status
-              </dt>
-              <dd className="text-text">
-                {emailVerified(user) ? "Verified" : "Not verified yet"}
-              </dd>
-            </div>
+          <div>
+            <dt className="flex items-center gap-2 text-[0.875rem] text-text-faint">
+              <CheckCircle2 size={16} className={emailVerified(user) ? "text-ok" : "text-warn"} aria-hidden /> Email status
+            </dt>
+            <dd className="pl-6 text-text">{emailVerified(user) ? "Verified" : "Not verified yet"}</dd>
           </div>
         </dl>
 

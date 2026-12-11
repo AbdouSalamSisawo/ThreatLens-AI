@@ -148,6 +148,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-bg">
       <a
         href="#app-content"
+        onClick={(e) => {
+          // Hash routing would treat "#app-content" as a route: move focus instead.
+          e.preventDefault();
+          document.getElementById("app-content")?.focus();
+        }}
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold focus:text-accent"
       >
         Skip to main content
@@ -207,7 +212,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           )}
         </header>
 
-        <main id="app-content" className="min-w-0 flex-1">
+        <main id="app-content" tabIndex={-1} className="outline-none min-w-0 flex-1">
           {children}
         </main>
       </div>

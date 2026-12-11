@@ -266,7 +266,7 @@ export function ScanResultView({ result, onRescan }: { result: ScanResult; onRes
           </ul>
         </Disclosure>
         <Disclosure title={`All ${result.observed_features.length} measured features`}>
-          <div className="slim-scroll max-h-96 overflow-auto">
+          <div className="slim-scroll max-h-96 overflow-auto" tabIndex={0} role="region" aria-label="All measured features">
             <table className="w-full min-w-[520px] text-left text-[0.875rem]">
               <caption className="sr-only">All lexical features measured in the submitted link</caption>
               <thead className="sticky top-0 bg-surface">

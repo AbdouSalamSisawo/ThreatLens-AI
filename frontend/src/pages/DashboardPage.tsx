@@ -99,17 +99,17 @@ function Overview({ data }: { data: DashboardData }) {
             const m = CLASSIFICATION_META[c];
             const n = data.by_classification[c] ?? 0;
             return (
-              <div key={c} className="flex items-start gap-3">
-                <m.icon size={20} className={`mt-1 shrink-0 ${m.text}`} aria-hidden />
-                <div>
-                  <dt className="text-[0.9375rem] font-semibold text-text">{m.label}</dt>
-                  <dd className="text-[1.5rem] font-bold leading-tight text-text">
-                    {n.toLocaleString()}
-                    <span className="ml-2 text-[0.875rem] font-normal text-text-faint">
-                      {Math.round((n / total) * 100)}%
-                    </span>
-                  </dd>
-                </div>
+              <div key={c}>
+                <dt className="flex items-center gap-2 text-[0.9375rem] font-semibold text-text">
+                  <m.icon size={20} className={`shrink-0 ${m.text}`} aria-hidden />
+                  {m.label}
+                </dt>
+                <dd className="mt-0.5 pl-7 text-[1.5rem] font-bold leading-tight text-text">
+                  {n.toLocaleString()}
+                  <span className="ml-2 text-[0.875rem] font-normal text-text-faint">
+                    {Math.round((n / total) * 100)}%
+                  </span>
+                </dd>
               </div>
             );
           })}

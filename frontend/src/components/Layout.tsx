@@ -41,6 +41,11 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col bg-bg">
       <a
         href="#main-content"
+        onClick={(e) => {
+          // Hash routing would treat "#main-content" as a route: move focus instead.
+          e.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold focus:text-accent"
       >
         Skip to main content
@@ -118,7 +123,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="outline-none flex-1">
         {children}
       </main>
 
