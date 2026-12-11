@@ -188,3 +188,22 @@ def test_schema_mismatch_rejected(trained_pipeline):
     assert "schema mismatch" in str(exc.value).lower()
 
     schema_path.write_text(json.dumps(original))  # restore for other tests
+
+
+def test_risk_interpretation_names_only_signals_in_the_verdict_direction():
+    """The summary must never present a factor that pushed the other way as a driver."""
+    from app.services.explanation_service import risk_interpretation
+
+    contributions = [
+        {"feature_label": "Number of digit characters in the full URL", "direction": "toward_benign"},
+        {"feature_label": "Count of generic security/urgency terms from the documented list", "direction": "toward_phishing"},
+        {"feature_label": "Number of '.' characters in the full URL", "direction": "toward_phishing"},
+    ]
+    text = risk_interpretation("high_risk", False, 0.997, contributions, "tree_path_log_odds")
+    assert "digit characters" not in text
+    assert "count of generic security/urgency terms" in text
+    assert ".," not in text and ".." not in text
+    assert "above 99%" in text and "100%" not in text
+
+    benign = risk_interpretation("likely_benign", False, 0.003, contributions, "tree_path_log_odds")
+    assert "number of digit characters" in benign and "below 1%" in benign
