@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { displayNameFallback } from "../components/AppLayout";
+import { Layout } from "../components/Layout";
+import { PageHeader } from "../components/ui";
 
 function providerLabel(user: { app_metadata?: Record<string, unknown> } | null): string {
   const meta = user?.app_metadata ?? {};
@@ -119,23 +121,21 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <h2 className="text-xl font-semibold tracking-tight text-text">Account Settings</h2>
-      <p className="mt-1 text-sm text-text-dim">
-        Manage your profile and sign-in security. Changes apply only to your account.
-      </p>
+    <Layout>
+    <div className="mx-auto max-w-[760px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <PageHeader title="Settings" description="Your profile and sign-in security. Changes apply only to your account." />
 
       {/* Profile */}
-      <section aria-labelledby="profile-heading" className="panel mt-6 p-6">
+      <section aria-labelledby="profile-heading" className="panel mt-6 p-5 sm:p-6">
         <div className="flex items-center gap-4">
           <span
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-accent/15 font-mono text-base font-semibold text-accent"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-lg font-bold text-white"
             aria-hidden
           >
             {(displayNameFallback(displayName, email).slice(0, 2)).toUpperCase()}
           </span>
           <div className="min-w-0">
-            <h3 id="profile-heading" className="text-base font-semibold text-text">
+            <h3 id="profile-heading" className="text-lg font-bold text-text">
               Profile
             </h3>
             <p className="truncate text-sm text-text-dim">
@@ -145,7 +145,7 @@ export function SettingsPage() {
         </div>
 
         {profileError && (
-          <div className="mt-4 rounded-lg border border-warn/40 bg-warn/10 p-3 text-xs leading-relaxed text-warn">
+          <div className="mt-4 rounded-[var(--radius-control)] border border-warn-line bg-warn-soft p-3 text-[0.875rem] text-text">
             <span className="font-semibold">Profile storage:</span> {profileError} If
             this mentions a migration, the Supabase SQL migration (see the
             repository <code className="font-mono">supabase/migrations/</code>{" "}
@@ -153,18 +153,18 @@ export function SettingsPage() {
           </div>
         )}
 
-        <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+        <dl className="mt-5 grid gap-4 text-[0.9375rem] sm:grid-cols-2">
           <div className="flex items-start gap-2.5">
             <AtSign size={16} className="mt-0.5 text-text-faint" aria-hidden />
             <div className="min-w-0">
-              <dt className="text-xs uppercase tracking-wider text-text-faint">Email</dt>
+              <dt className="text-[0.875rem] text-text-faint">Email</dt>
               <dd className="truncate text-text">{email}</dd>
             </div>
           </div>
           <div className="flex items-start gap-2.5">
             <ShieldCheck size={16} className="mt-0.5 text-text-faint" aria-hidden />
             <div>
-              <dt className="text-xs uppercase tracking-wider text-text-faint">
+              <dt className="text-[0.875rem] text-text-faint">
                 Sign-in method
               </dt>
               <dd className="text-text">{providerLabel(user)}</dd>
@@ -173,7 +173,7 @@ export function SettingsPage() {
           <div className="flex items-start gap-2.5">
             <CalendarDays size={16} className="mt-0.5 text-text-faint" aria-hidden />
             <div>
-              <dt className="text-xs uppercase tracking-wider text-text-faint">
+              <dt className="text-[0.875rem] text-text-faint">
                 Member since
               </dt>
               <dd className="text-text">{createdAt ?? "Not available"}</dd>
@@ -186,7 +186,7 @@ export function SettingsPage() {
               aria-hidden
             />
             <div>
-              <dt className="text-xs uppercase tracking-wider text-text-faint">
+              <dt className="text-[0.875rem] text-text-faint">
                 Email status
               </dt>
               <dd className="text-text">
@@ -199,7 +199,7 @@ export function SettingsPage() {
         <form onSubmit={handleSaveName} className="mt-6 border-t border-border pt-5">
           <label
             htmlFor="settings-name"
-            className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-dim"
+            className="field-label mb-1.5 flex items-center gap-1.5"
           >
             <UserRound size={13} aria-hidden /> Display name
           </label>
@@ -210,12 +210,12 @@ export function SettingsPage() {
               maxLength={60}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="panel-inset w-full px-3.5 py-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+              className="input"
             />
             <button
               type="submit"
               disabled={savingName || name.trim() === (displayName ?? "")}
-              className="flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent/85 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn btn-primary"
             >
               {savingName ? (
                 <Loader2 size={15} className="animate-spin" aria-hidden />
@@ -228,7 +228,7 @@ export function SettingsPage() {
           {nameMessage && (
             <p
               role="status"
-              className={`mt-2.5 text-sm ${nameMessage.ok ? "text-ok" : "text-danger"}`}
+              className={`mt-2.5 text-[0.9375rem] font-semibold ${nameMessage.ok ? "text-ok" : "text-danger"}`}
             >
               {nameMessage.text}
             </p>
@@ -237,11 +237,11 @@ export function SettingsPage() {
       </section>
 
       {/* Security */}
-      <section aria-labelledby="security-heading" className="panel mt-6 p-6">
-        <h3 id="security-heading" className="text-base font-semibold text-text">
+      <section aria-labelledby="security-heading" className="panel mt-6 p-5 sm:p-6">
+        <h3 id="security-heading" className="text-lg font-bold text-text">
           Security
         </h3>
-        <p className="mt-1 text-sm text-text-dim">
+        <p className="mt-1 text-[0.9375rem] text-text-dim">
           {isGoogleOnly
             ? "You sign in with Google. Password management is handled by your Google account — ThreatLens AI never stores a password for this account."
             : "Change your password below. For your security the new password is verified by Supabase Auth."}
@@ -253,7 +253,7 @@ export function SettingsPage() {
               <div>
                 <label
                   htmlFor="settings-new-password"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                  className="field-label mb-1.5"
                 >
                   New password
                 </label>
@@ -264,13 +264,13 @@ export function SettingsPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="At least 8 characters"
-                  className="panel-inset w-full px-3.5 py-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                  className="input"
                 />
               </div>
               <div>
                 <label
                   htmlFor="settings-confirm-password"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-dim"
+                  className="field-label mb-1.5"
                 >
                   Confirm new password
                 </label>
@@ -281,14 +281,14 @@ export function SettingsPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repeat new password"
-                  className="panel-inset w-full px-3.5 py-2.5 text-sm text-text placeholder:text-text-faint focus:border-accent focus:outline-none"
+                  className="input"
                 />
               </div>
             </div>
             <button
               type="submit"
               disabled={savingPassword}
-              className="mt-4 flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm font-medium text-accent transition-colors hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn btn-secondary mt-4"
             >
               {savingPassword ? (
                 <Loader2 size={15} className="animate-spin" aria-hidden />
@@ -300,7 +300,7 @@ export function SettingsPage() {
             {passwordMessage && (
               <p
                 role="status"
-                className={`mt-2.5 text-sm ${passwordMessage.ok ? "text-ok" : "text-danger"}`}
+                className={`mt-2.5 text-[0.9375rem] font-semibold ${passwordMessage.ok ? "text-ok" : "text-danger"}`}
               >
                 {passwordMessage.text}
               </p>
@@ -309,15 +309,15 @@ export function SettingsPage() {
         )}
 
         <div className="mt-6 border-t border-border pt-5">
-          <h4 className="text-sm font-semibold text-text">Sign out of this device</h4>
-          <p className="mt-1 text-xs leading-relaxed text-text-dim">
-            Signing out clears your session and all cached personal data in this
-            browser (profile, scan results, history filters).
+          <h4 className="font-bold text-text">Sign out of this device</h4>
+          <p className="mt-1 text-[0.9375rem] text-text-dim">
+            Signing out ends your session and clears your personal data from this
+            browser.
           </p>
           <button
             type="button"
             onClick={() => void signOut()}
-            className="mt-3 flex items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-4 py-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger/20"
+            className="btn btn-danger mt-3"
           >
             <LogOut size={15} aria-hidden /> Sign out
           </button>
@@ -325,24 +325,25 @@ export function SettingsPage() {
       </section>
 
       {/* Account deletion - documented limitation, no fake button */}
-      <section aria-labelledby="deletion-heading" className="panel mt-6 p-6">
-        <h3 id="deletion-heading" className="text-base font-semibold text-text">
+      <section aria-labelledby="deletion-heading" className="panel mt-6 p-5 sm:p-6">
+        <h3 id="deletion-heading" className="text-lg font-bold text-text">
           Deleting your account
         </h3>
-        <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-text-dim">
-          <Info size={15} className="mt-0.5 shrink-0 text-info" aria-hidden />
-          Account deletion requires a privileged server-side operation that this
-          prototype deliberately does not perform (the backend holds no
-          service-role key, by least-privilege design). To have your account and
-          scan records removed, contact the project team, who will perform the
-          deletion through the Supabase dashboard. Your scan records can be
-          cleared at any time yourself via{" "}
-          <Link to="/app/history" className="text-info hover:underline">
-            Scan History → Clear all
-          </Link>
-          .
-        </p>
+        <div className="mt-2 flex items-start gap-2.5 text-[0.9375rem] text-text-dim">
+          <Info size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+          <div className="space-y-2">
+            <p>
+              Deleting an account needs a privileged server operation, which ThreatLens deliberately cannot perform:
+              the backend holds no administrator key. To have your account removed, contact the project team.
+            </p>
+            <p>
+              You can delete your saved checks yourself at any time on the{" "}
+              <Link to="/app/history" className="link">History</Link> page.
+            </p>
+          </div>
+        </div>
       </section>
     </div>
+    </Layout>
   );
 }
