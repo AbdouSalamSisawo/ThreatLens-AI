@@ -108,10 +108,12 @@ export function ModelPerformancePage() {
             <h2 className="text-sm font-semibold text-warn">Evaluation not available</h2>
             <p className="mt-2 text-sm leading-relaxed text-text-dim">
               No trained model artefacts were found on the server. This page
-              displays only real evaluation output produced by{" "}
-              the ML notebook in{" "}
-              <span className="font-mono text-info">ml/notebooks/</span>.
-              Run the notebook to train and deploy the model, then reload — nothing is fabricated here.
+              displays only real evaluation output produced by the research
+              notebook in the separate{" "}
+              <span className="font-mono text-info">Phishing-url-detection-ML</span>{" "}
+              project. Run it with{" "}
+              <span className="font-mono text-info">THREATLENS_BACKEND</span> pointing at
+              this backend to train and deploy the model, then reload — nothing is fabricated here.
             </p>
           </div>
         )}
