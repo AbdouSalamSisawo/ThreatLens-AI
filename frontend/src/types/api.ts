@@ -116,6 +116,9 @@ export interface TestMetrics {
   roc_auc: number | null;
   pr_auc: number | null;
   confusion_matrix: { tn: number; fp: number; fn: number; tp: number };
+  specificity?: number;
+  mcc?: number;
+  brier?: number;
 }
 
 export interface FullMetrics extends ModelInfo {
@@ -140,6 +143,19 @@ export interface FullMetrics extends ModelInfo {
     metrics: TestMetrics;
   };
   out_of_source_checks: Record<string, unknown>;
+  /* Present in metrics from model 3.x onwards; every page treats them as optional. */
+  test_metrics_ci95?: Record<string, [number, number]>;
+  random_split_comparison?: {
+    model: string;
+    protocol: string;
+    pr_auc: number;
+    f1: number;
+    accuracy: number;
+    pr_auc_inflation_vs_grouped: number;
+  }[];
+  robustness_meaning_preserving_edits?: Record<string, number | string>[];
+  calibration?: { brier: number; ece: number };
+  explainability?: { method: string; urls_checked: number; max_abs_error: number; mean_explanation_ms: number };
   evaluation_notes: string[];
 }
 

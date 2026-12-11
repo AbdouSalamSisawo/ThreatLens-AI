@@ -1,60 +1,77 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, BarChart3, Database, Gauge, Info } from "lucide-react";
 import { Layout } from "../components/Layout";
-import { api, ApiRequestError } from "../services/api";
-import type { FullMetrics, ModelInfo } from "../types/api";
 import { ErrorPanel } from "../components/ErrorPanel";
+import { PageHeader, Spinner } from "../components/ui";
+import { api, ApiRequestError } from "../services/api";
+import { formatDate } from "../lib/format";
+import type { FullMetrics, ModelInfo } from "../types/api";
 
-function Pct({ v }: { v: number | null | undefined }) {
-  if (v == null) return <span className="font-mono text-text-faint">Not available</span>;
-  return <span className="font-mono text-accent">{(v * 100).toFixed(2)}%</span>;
-}
+/* Every figure on this page is read from the deployed model's own evaluation
+   file (/api/model-info/metrics). Sections whose data is absent are omitted,
+   never filled in. */
 
-function Raw({ v, digits = 3 }: { v: number | null | undefined; digits?: number }) {
-  if (v == null) return <span className="font-mono text-text-faint">Not available</span>;
-  return <span className="font-mono text-accent">{v.toFixed(digits)}</span>;
-}
+const pct = (v: number | null | undefined, d = 1) => (v == null ? "—" : `${(v * 100).toFixed(d)}%`);
+const num = (v: number | null | undefined, d = 3) => (v == null ? "—" : v.toFixed(d));
 
-function MetricCard({ label, value, expl }: { label: string; value: React.ReactNode; expl: string }) {
+function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
   return (
-    <div className="panel p-5">
-      <p className="text-[11px] font-medium uppercase tracking-wider text-text-faint">{label}</p>
-      <p className="mt-1.5 text-2xl">{value}</p>
-      <p className="mt-2 text-[11px] leading-relaxed text-text-dim">{expl}</p>
+    <section aria-labelledby={id} className="panel p-5 sm:p-6">
+      <h2 id={id} className="text-lg font-bold text-text">{title}</h2>
+      {intro && <p className="measure mt-1 text-[0.9375rem] text-text-dim">{intro}</p>}
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+function Table({ caption, head, rows }: { caption: string; head: string[]; rows: (React.ReactNode[] & { key?: string })[] }) {
+  return (
+    <div className="slim-scroll overflow-x-auto">
+      <table className="w-full min-w-[480px] text-left text-[0.9375rem]">
+        <caption className="sr-only">{caption}</caption>
+        <thead className="border-b border-border text-[0.875rem] text-text-faint">
+          <tr>
+            {head.map((h, i) => (
+              <th key={h} scope="col" className={`py-2 pr-4 font-semibold ${i > 0 ? "text-right" : ""}`}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((r, ri) => (
+            <tr key={ri}>
+              {r.map((c, i) =>
+                i === 0 ? (
+                  <th key={i} scope="row" className="py-2.5 pr-4 text-left font-normal text-text">{c}</th>
+                ) : (
+                  <td key={i} className="py-2.5 pr-4 text-right tabular-nums text-text">{c}</td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
 function ConfusionMatrix({ cm }: { cm: { tn: number; fp: number; fn: number; tp: number } }) {
+  const cell = (n: number, title: string, note: string, tone: "ok" | "warn" | "danger") => (
+    <div
+      className={`rounded-[var(--radius-control)] border p-4 ${
+        tone === "ok" ? "border-border bg-surface-2" : tone === "warn" ? "border-warn-line bg-warn-soft" : "border-danger-line bg-danger-soft"
+      }`}
+    >
+      <p className="text-[1.75rem] font-bold leading-none tabular-nums text-text">{n.toLocaleString()}</p>
+      <p className="mt-2 font-semibold text-text">{title}</p>
+      <p className="text-[0.875rem] text-text-dim">{note}</p>
+    </div>
+  );
   return (
-    <div className="panel p-5">
-      <h2 className="text-sm font-semibold text-text">Confusion matrix <span className="font-normal text-text-faint">(held-out test set)</span></h2>
-      <div className="mt-4 grid grid-cols-[auto_1fr_1fr] gap-1.5 text-center text-xs">
-        <div />
-        <div className="text-text-faint">Predicted benign</div>
-        <div className="text-text-faint">Predicted phishing</div>
-
-        <div className="flex items-center justify-end pr-2 text-text-faint [writing-mode:vertical-rl]">Actually benign</div>
-        <div className="rounded-md border border-ok/25 bg-ok/5 p-4">
-          <p className="font-mono text-xl text-ok">{cm.tn}</p>
-          <p className="mt-1 text-[11px] text-text-dim">true negatives</p>
-        </div>
-        <div className="rounded-md border border-warn/25 bg-warn/5 p-4">
-          <p className="font-mono text-xl text-warn">{cm.fp}</p>
-          <p className="mt-1 text-[11px] text-text-dim">false positives</p>
-          <p className="text-[10px] text-text-faint">legitimate flagged as phishing</p>
-        </div>
-
-        <div className="flex items-center justify-end pr-2 text-text-faint [writing-mode:vertical-rl]">Actually phishing</div>
-        <div className="rounded-md border border-danger/25 bg-danger/5 p-4">
-          <p className="font-mono text-xl text-danger">{cm.fn}</p>
-          <p className="mt-1 text-[11px] text-text-dim">false negatives</p>
-          <p className="text-[10px] text-text-faint">phishing missed — false sense of safety</p>
-        </div>
-        <div className="rounded-md border border-accent/25 bg-accent/5 p-4">
-          <p className="font-mono text-xl text-accent">{cm.tp}</p>
-          <p className="mt-1 text-[11px] text-text-dim">true positives</p>
-        </div>
+    <div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {cell(cm.tp, "Phishing, caught", "Correctly flagged", "ok")}
+        {cell(cm.fn, "Phishing, missed", "Scored as benign: the costly error", "danger")}
+        {cell(cm.fp, "Legitimate, flagged", "False alarms", "warn")}
+        {cell(cm.tn, "Legitimate, passed", "Correctly not flagged", "ok")}
       </div>
     </div>
   );
@@ -71,270 +88,206 @@ export function ModelPerformancePage() {
         setMetrics(m);
         setInfo(i);
       })
-      .catch((err) =>
-        setError(
-          err instanceof ApiRequestError
-            ? err
-            : new ApiRequestError("Failed to load model metrics.", "unknown", 0),
-        ),
-      );
+      .catch((err) => setError(err instanceof ApiRequestError ? err : new ApiRequestError("The evaluation could not be loaded.", "unknown", 0)));
   }, []);
 
   return (
     <Layout>
-      <div className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="panel flex h-11 w-11 items-center justify-center">
-              <BarChart3 size={20} className="text-accent" aria-hidden />
-            </span>
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-text">Model Performance</h1>
-              <p className="text-sm text-text-dim">
-                Genuine evaluation data generated by the training pipeline — never hand-written.
+      <div className="mx-auto max-w-[1040px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <PageHeader
+          title="How well the model performs"
+          description="Results from the deployed model’s own test run. Every figure here is read from its evaluation file; none is written by hand."
+        />
+        <div className="mt-8 space-y-6" aria-live="polite">
+          {error?.code === "model_unavailable" ? (
+            <div className="panel p-6">
+              <h2 className="text-lg font-bold text-text">No evaluated model is deployed</h2>
+              <p className="measure mt-2 text-[0.9375rem] text-text-dim">
+                This page only shows figures produced by a deployed model’s own test run, so it stays empty until one is
+                loaded. Models are trained and exported by the separate Phishing-url-detection-ML research project.
               </p>
             </div>
-          </div>
+          ) : (
+            error && <ErrorPanel error={error} title="The evaluation could not be loaded" />
+          )}
+          {!error && !metrics && <Spinner label="Loading the evaluation…" />}
+          {metrics && <Report m={metrics} info={info} />}
         </div>
       </div>
-
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6" aria-live="polite">
-        {error && <ErrorPanel error={error} />}
-        {!error && !metrics && (
-          <div className="panel h-64 animate-pulse bg-surface-2/50" role="status" aria-label="Loading metrics" />
-        )}
-        {error?.code === "model_unavailable" && (
-          <div className="panel p-6">
-            <h2 className="text-sm font-semibold text-warn">Evaluation not available</h2>
-            <p className="mt-2 text-sm leading-relaxed text-text-dim">
-              No trained model artefacts were found on the server. This page
-              displays only real evaluation output produced by the research
-              notebook in the separate{" "}
-              <span className="font-mono text-info">Phishing-url-detection-ML</span>{" "}
-              project. Run it with{" "}
-              <span className="font-mono text-info">THREATLENS_BACKEND</span> pointing at
-              this backend to train and deploy the model, then reload — nothing is fabricated here.
-            </p>
-          </div>
-        )}
-
-        {metrics && (
-          <>
-            {/* Identity */}
-            <div className="panel p-5 sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <h2 className="font-mono text-base text-text">{metrics.model_id}</h2>
-                  <p className="mt-1 text-xs text-text-dim">
-                    version <span className="font-mono text-text">v{metrics.model_version}</span> ·
-                    trained {new Date(metrics.trained_at).toLocaleString()}
-                  </p>
-                </div>
-                <span className="rounded-md border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent">
-                  {metrics.selected_model}
-                </span>
-              </div>
-              <p className="mt-4 rounded-md border border-border bg-bg-deep p-3 text-xs leading-relaxed text-text-dim">
-                <span className="font-medium text-text">Why this model: </span>
-                {info?.selection_reason ?? metrics.selection_reason ?? "Not recorded."}
-              </p>
-            </div>
-
-            {/* Dataset */}
-            <div className="panel p-5 sm:p-6">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-text">
-                <Database size={15} className="text-accent" aria-hidden /> Training dataset
-              </h2>
-              <dl className="mt-4 grid gap-x-8 gap-y-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-                <div>
-                  <dt className="text-text-faint">Source</dt>
-                  <dd className="mt-0.5 text-text">{metrics.dataset.source}</dd>
-                </div>
-                <div>
-                  <dt className="text-text-faint">Retrieved</dt>
-                  <dd className="mt-0.5 font-mono text-text">{metrics.dataset.retrieved}</dd>
-                </div>
-                <div>
-                  <dt className="text-text-faint">Records used</dt>
-                  <dd className="mt-0.5 font-mono text-text">{metrics.dataset.prepared_records.toLocaleString()}</dd>
-                </div>
-                <div>
-                  <dt className="text-text-faint">Class distribution</dt>
-                  <dd className="mt-0.5 font-mono text-text">
-                    {metrics.dataset.class_distribution.phishing.toLocaleString()} phishing ·{" "}
-                    {metrics.dataset.class_distribution.legitimate.toLocaleString()} legitimate
-                  </dd>
-                </div>
-              </dl>
-              <p className="mt-3 text-xs text-text-dim">
-                Split: {String((info?.training_config as Record<string, unknown> | undefined)?.split ?? "60/20/20 stratified")} ·
-                {metrics.split_sizes.cv_folds
-                  ? `development ${metrics.split_sizes.train} (${metrics.split_sizes.cv_folds}-fold grouped CV) / test ${metrics.split_sizes.test}`
-                  : `train ${metrics.split_sizes.train} / validation ${metrics.split_sizes.validation} / test ${metrics.split_sizes.test}`}{" "}
-                (fixed seed {String((info?.training_config as Record<string, unknown> | undefined)?.random_seed ?? "42")})
-              </p>
-            </div>
-
-            {/* Test metrics */}
-            {(info?.evaluation_available || ("accuracy" in metrics.test_metrics &&
-              metrics.test_metrics.accuracy != null)) && (
-              <>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <MetricCard
-                    label="Accuracy"
-                    value={<Pct v={metrics.test_metrics.accuracy} />}
-                    expl="Share of test URLs classified correctly at the 0.5 decision threshold."
-                  />
-                  <MetricCard
-                    label="Precision"
-                    value={<Pct v={metrics.test_metrics.precision} />}
-                    expl="Of URLs flagged as phishing, how many truly were. Low precision means legitimate sites get flagged (annoying, erodes trust)."
-                  />
-                  <MetricCard
-                    label="Recall"
-                    value={<Pct v={metrics.test_metrics.recall} />}
-                    expl="Of truly phishing URLs, how many were caught. Low recall is dangerous: missed phishing creates a false sense of safety."
-                  />
-                  <MetricCard
-                    label="F1 score"
-                    value={<Pct v={metrics.test_metrics.f1} />}
-                    expl="Harmonic mean of precision and recall — a single balance point between the two failure modes."
-                  />
-                </div>
-
-                <div className="grid gap-5 lg:grid-cols-2">
-                  <ConfusionMatrix cm={metrics.test_metrics.confusion_matrix} />
-                  <div className="space-y-5">
-                    <div className="panel p-5">
-                      <h2 className="flex items-center gap-2 text-sm font-semibold text-text">
-                        <Gauge size={15} className="text-accent" aria-hidden /> Ranking quality
-                      </h2>
-                      <dl className="mt-4 space-y-3 text-xs">
-                        <div className="flex items-center justify-between gap-4">
-                          <dt className="text-text-dim">ROC-AUC</dt>
-                          <dd><Raw v={metrics.test_metrics.roc_auc} /></dd>
-                        </div>
-                        <div className="flex items-center justify-between gap-4">
-                          <dt className="text-text-dim">PR-AUC (average precision)</dt>
-                          <dd><Raw v={metrics.test_metrics.pr_auc} /></dd>
-                        </div>
-                        <div className="flex items-center justify-between gap-4">
-                          <dt className="text-text-dim">Majority-class baseline (validation acc.)</dt>
-                          <dd><Raw v={metrics.majority_baseline_validation_accuracy} digits={4} /></dd>
-                        </div>
-                      </dl>
-                      <p className="mt-3 text-[11px] leading-relaxed text-text-faint">
-                        PR-AUC is emphasised because it is sensitive to the
-                        phishing class; a trivial “always benign” predictor
-                        would score near the baseline above.
-                      </p>
-                    </div>
-
-                    <div className="panel p-5">
-                      <h2 className="text-sm font-semibold text-text">Candidate comparison (cross-validated on the development set)</h2>
-                      <table className="mt-4 w-full text-left text-xs">
-                        <thead>
-                          <tr className="text-text-faint">
-                            <th scope="col" className="py-1.5 font-medium">Model</th>
-                            <th scope="col" className="py-1.5 font-medium">PR-AUC</th>
-                            <th scope="col" className="py-1.5 font-medium">F1</th>
-                            <th scope="col" className="py-1.5 font-medium">Accuracy</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                          {Object.entries(metrics.validation_comparison).map(([name, m]) => (
-                            <tr key={name} className={name === metrics.selected_model ? "text-accent" : "text-text-dim"}>
-                              <td className="py-2 font-mono text-[11px]">
-                                {name}{name === metrics.selected_model ? " ✓" : ""}
-                              </td>
-                              <td className="py-2 font-mono">{m.pr_auc?.toFixed(4)}</td>
-                              <td className="py-2 font-mono">{m.f1.toFixed(4)}</td>
-                              <td className="py-2 font-mono">{m.accuracy.toFixed(4)}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Honesty checks */}
-                <div className="panel p-5 sm:p-6">
-                  <h2 className="flex items-center gap-2 text-sm font-semibold text-text">
-                    <Info size={15} className="text-info" aria-hidden /> Generalisation honesty checks
-                  </h2>
-                  <div className="mt-4 grid gap-5 lg:grid-cols-2">
-                    <div>
-                      <h3 className="text-xs font-medium text-text">Domain-grouped split (stricter)</h3>
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-text-dim">
-                        {metrics.domain_grouped_evaluation.description}
-                      </p>
-                      <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-                        <div className="panel-inset px-2 py-2.5">
-                          <dt className="text-[10px] text-text-faint">Accuracy</dt>
-                          <dd className="mt-0.5 font-mono text-text">
-                            {(metrics.domain_grouped_evaluation.metrics.accuracy * 100).toFixed(1)}%
-                          </dd>
-                        </div>
-                        <div className="panel-inset px-2 py-2.5">
-                          <dt className="text-[10px] text-text-faint">Recall</dt>
-                          <dd className="mt-0.5 font-mono text-text">
-                            {(metrics.domain_grouped_evaluation.metrics.recall * 100).toFixed(1)}%
-                          </dd>
-                        </div>
-                        <div className="panel-inset px-2 py-2.5">
-                          <dt className="text-[10px] text-text-faint">PR-AUC</dt>
-                          <dd className="mt-0.5 font-mono text-text">
-                            {metrics.domain_grouped_evaluation.metrics.pr_auc?.toFixed(3)}
-                          </dd>
-                        </div>
-                      </dl>
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-medium text-text">Out-of-source probes</h3>
-                      <ul className="mt-2 space-y-2.5 text-[11px] leading-relaxed text-text-dim">
-                        {Object.entries(metrics.out_of_source_checks).map(([key, check]) => {
-                          const c = check as { description?: string; n?: number; recall_proxy?: number; false_positive_rate?: number; flagged_as_phishing?: number };
-                          return (
-                            <li key={key} className="panel-inset p-3">
-                              <p className="font-mono text-[10px] text-info">{key}</p>
-                              {c.description && <p className="mt-1">{c.description}</p>}
-                              <p className="mt-1 font-mono text-text">
-                                {c.recall_proxy != null && `recall proxy: ${(c.recall_proxy * 100).toFixed(1)}% (${c.flagged_as_phishing}/${c.n})`}
-                                {c.false_positive_rate != null && `FPR: ${(c.false_positive_rate * 100).toFixed(1)}% (${c.flagged_as_phishing}/${c.n})`}
-                              </p>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* Limitations */}
-            <div className="panel border-warn/25 p-5 sm:p-6">
-              <h2 className="text-sm font-semibold text-warn">Evaluation limitations</h2>
-              <ul className="mt-3 space-y-2">
-                {metrics.evaluation_notes.map((n, i) => (
-                  <li key={i} className="flex gap-2.5 text-xs leading-relaxed text-text-dim">
-                    <ArrowRight size={13} className="mt-0.5 shrink-0 text-warn" aria-hidden />
-                    {n}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-xs leading-relaxed text-text-dim">
-                Results depend on dataset quality, class balance, the split
-                strategy, and how closely the public corpus resembles real-world
-                traffic. Random-split results must not be read as proof of
-                real-world generalisation — that is exactly why the grouped and
-                out-of-source checks are published alongside them.
-              </p>
-            </div>
-          </>
-        )}
-      </div>
     </Layout>
+  );
+}
+
+function Report({ m, info }: { m: FullMetrics; info: ModelInfo | null }) {
+  const t = m.test_metrics;
+  if (!("recall" in t)) return null;
+  const cm = t.confusion_matrix;
+  const tested = cm.tn + cm.fp + cm.fn + cm.tp;
+  const ci = m.test_metrics_ci95 ?? {};
+  const ciText = (k: string) => (ci[k] ? `${pct(ci[k][0])} – ${pct(ci[k][1])}` : "—");
+  const ciNum = (k: string) => (ci[k] ? `${num(ci[k][0])} – ${num(ci[k][1])}` : "—");
+  const split = m.split_sizes;
+  const leakage = (m.random_split_comparison ?? []).filter((r) => r.model === m.selected_model);
+  const robustness = m.robustness_meaning_preserving_edits ?? [];
+  const probes = Object.entries(m.out_of_source_checks ?? {}) as [string, { description?: string; n?: number; flagged_as_phishing?: number; recall_proxy?: number; false_positive_rate?: number }][];
+
+  return (
+    <>
+      {/* Headline, in words */}
+      <section aria-label="Summary" className="panel p-5 sm:p-6">
+        <p className="measure text-[1.25rem] leading-snug text-text sm:text-[1.375rem]">
+          On <strong>{tested.toLocaleString()} links from domains it never saw in training</strong>, model {m.model_version}{" "}
+          caught <strong>{pct(t.recall, 0)}</strong> of the phishing links, and <strong>{pct(t.precision, 0)}</strong> of the links
+          it flagged were phishing.
+        </p>
+        <p className="mt-3 text-[0.9375rem] text-text-dim">
+          {m.selected_model.replaceAll("_", " ")}, trained {formatDate(m.trained_at)}.{" "}
+          {info?.selection_reason ?? ""}
+        </p>
+      </section>
+
+      <Section id="results" title="Test results" intro="Measured once, after the model was chosen. The range is a 95% confidence interval from resampling whole domains.">
+        <Table
+          caption="Held-out test results with 95% confidence intervals"
+          head={["Measure", "Result", "95% range"]}
+          rows={[
+            ["Phishing links caught (recall)", pct(t.recall), ciText("recall")],
+            ["Flags that were phishing (precision)", pct(t.precision), ciText("precision")],
+            ...(t.specificity != null ? [["Legitimate links passed (specificity)", pct(t.specificity), ciText("specificity")]] : []),
+            ["Overall accuracy", pct(t.accuracy), ciText("accuracy")],
+            ["F1 score", num(t.f1), ciNum("f1")],
+            ["PR-AUC (ranking quality, phishing class)", num(t.pr_auc), ciNum("pr_auc")],
+            ["ROC-AUC", num(t.roc_auc), ciNum("roc_auc")],
+          ]}
+        />
+        <h3 className="mt-8 font-bold text-text">Where the {tested.toLocaleString()} test links ended up</h3>
+        <div className="mt-3">
+          <ConfusionMatrix cm={cm} />
+        </div>
+      </Section>
+
+      <Section
+        id="method"
+        title="How it was tested"
+        intro="Links from the same website were never split between training and testing, so the model is scored on domains it has not memorised."
+      >
+        <dl className="grid gap-x-8 gap-y-4 text-[0.9375rem] sm:grid-cols-2">
+          <div><dt className="text-text-faint">Data</dt><dd className="font-semibold text-text">{m.dataset.source}</dd></div>
+          <div>
+            <dt className="text-text-faint">Records</dt>
+            <dd className="font-semibold text-text">
+              {m.dataset.prepared_records.toLocaleString()} ({m.dataset.class_distribution.phishing.toLocaleString()} phishing,{" "}
+              {m.dataset.class_distribution.legitimate.toLocaleString()} legitimate)
+            </dd>
+          </div>
+          <div>
+            <dt className="text-text-faint">Development set</dt>
+            <dd className="font-semibold text-text">
+              {split.train.toLocaleString()} links{split.cv_folds ? `, ${split.cv_folds}-fold cross-validation grouped by domain` : ""}
+            </dd>
+          </div>
+          <div><dt className="text-text-faint">Test set</dt><dd className="font-semibold text-text">{split.test.toLocaleString()} links from unseen domains</dd></div>
+        </dl>
+        <h3 className="mt-8 font-bold text-text">Candidates compared</h3>
+        <p className="mt-1 text-[0.9375rem] text-text-dim">Cross-validated on the development set; the highest PR-AUC with exact explanations was deployed.</p>
+        <div className="mt-3">
+          <Table
+            caption="Candidate models compared during selection"
+            head={["Model", "PR-AUC", "F1", "Accuracy"]}
+            rows={Object.entries(m.validation_comparison)
+              .sort((a, b) => (b[1].pr_auc ?? 0) - (a[1].pr_auc ?? 0))
+              .map(([name, v]) => [
+                <span key={name} className={name === m.selected_model ? "font-bold" : ""}>
+                  {name.replaceAll("_", " ")}
+                  {name === m.selected_model && <span className="ml-2 text-[0.8125rem] font-bold text-accent">Deployed</span>}
+                </span>,
+                num(v.pr_auc),
+                num(v.f1),
+                pct(v.accuracy),
+              ])}
+          />
+        </div>
+      </Section>
+
+      {(leakage.length > 0 || robustness.length > 0 || m.calibration || probes.length > 0) && (
+        <Section id="checks" title="Stricter checks" intro="Tests designed to catch results that look better than they are.">
+          <div className="space-y-8">
+            {leakage.length > 0 && (
+              <div>
+                <h3 className="font-bold text-text">Random splits would have flattered the model</h3>
+                <p className="mt-1 text-[0.9375rem] text-text-dim">
+                  When links from the same site land in both training and testing, the model partly recognises sites
+                  instead of patterns. The same model, scored three ways:
+                </p>
+                <div className="mt-3">
+                  <Table
+                    caption="Effect of the evaluation protocol on PR-AUC"
+                    head={["Protocol", "PR-AUC", "Inflation"]}
+                    rows={leakage.map((r) => [r.protocol, num(r.pr_auc), r.pr_auc_inflation_vs_grouped === 0 ? "reference" : `+${num(r.pr_auc_inflation_vs_grouped)}`])}
+                  />
+                </div>
+              </div>
+            )}
+            {robustness.length > 0 && (
+              <div>
+                <h3 className="font-bold text-text">Edits that do not change the destination</h3>
+                <p className="mt-1 text-[0.9375rem] text-text-dim">
+                  Adding or removing “www.” never changes where a link goes, so it must not change the verdict. Share of
+                  decisions that flipped:
+                </p>
+                <div className="mt-3">
+                  <Table
+                    caption="Decisions flipped by meaning-preserving edits"
+                    head={["Feature design", "PR-AUC", "Flipped by www."]}
+                    rows={robustness.map((r) => [
+                      String(r["feature set"]),
+                      num(Number(r["cv_pr_auc"])),
+                      pct(Number(r["flip rate: toggle www."])),
+                    ])}
+                  />
+                </div>
+              </div>
+            )}
+            {probes.length > 0 && (
+              <div>
+                <h3 className="font-bold text-text">Links from other sources</h3>
+                <ul className="mt-3 space-y-3">
+                  {probes.map(([key, p]) => (
+                    <li key={key} className="rounded-[var(--radius-control)] bg-surface-2 p-4">
+                      <p className="font-semibold text-text">
+                        {p.recall_proxy != null && `${pct(p.recall_proxy)} flagged as phishing`}
+                        {p.false_positive_rate != null && `${pct(p.false_positive_rate)} wrongly flagged`}
+                        <span className="font-normal text-text-faint"> ({p.flagged_as_phishing} of {p.n})</span>
+                      </p>
+                      {p.description && <p className="mt-1 text-[0.875rem] text-text-dim">{p.description}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {m.calibration && (
+              <div>
+                <h3 className="font-bold text-text">Are the probabilities honest?</h3>
+                <p className="mt-1 text-[0.9375rem] text-text-dim">
+                  Expected calibration error {num(m.calibration.ece)} and Brier score {num(m.calibration.brier)}, both on the
+                  test set. A low calibration error means the model’s scores stay close to how often links with those
+                  scores really were phishing. Lower is better for both.
+                </p>
+              </div>
+            )}
+          </div>
+        </Section>
+      )}
+
+      {m.evaluation_notes?.length > 0 && (
+        <Section id="limits" title="Read these results with care">
+          <ul className="list-disc space-y-2 pl-5 text-[0.9375rem] text-text-dim">
+            {m.evaluation_notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
+    </>
   );
 }
