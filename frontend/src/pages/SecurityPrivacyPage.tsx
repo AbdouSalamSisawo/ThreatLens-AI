@@ -1,185 +1,91 @@
 import { Link } from "react-router-dom";
-import {
-  Database,
-  EyeOff,
-  FileWarning,
-  Lock,
-  Network,
-  Server,
-  ShieldAlert,
-  Trash2,
-  Wifi,
-} from "lucide-react";
+import { Database, EyeOff, Globe, Scale, ShieldAlert, UserCheck } from "lucide-react";
 import { Layout } from "../components/Layout";
+import { Article, ArticleSection, TextList } from "../components/ui";
 
 export function SecurityPrivacyPage() {
   return (
     <Layout>
-      <div className="border-b border-border">
-        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="panel flex h-11 w-11 items-center justify-center">
-              <Lock size={20} className="text-accent" aria-hidden />
-            </span>
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-text">
-                Security &amp; Privacy
-              </h1>
-              <p className="text-sm text-text-dim">
-                What this prototype actually does with data — every statement here maps to implemented code.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6">
-        {/* What the scanner analyses */}
-        <section className="panel p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-text">
-            <Server size={18} className="text-accent" aria-hidden />
-            What the scanner analyses
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-text-dim">
-            Only the URL <strong className="text-text">string itself</strong>.
-            The backend parses the text you submit and computes 57 lexical
-            features from it — lengths, character counts, hostname structure,
-            encoding, tokens. A trained tree-ensemble model then classifies those
-            features. No page content, no screenshots, no redirects are
-            resolved, no cookies or credentials are collected, and no browser
-            profile is touched.
+      <Article
+        title="Security and privacy"
+        description="What ThreatLens does with the links you check and the data in your account. Each statement describes how the code behaves today."
+      >
+        <ArticleSection id="never-opened" title="The link is never opened" icon={EyeOff}>
+          <p>
+            ThreatLens analyses the <strong>text of the address only</strong>. There is no HTTP client anywhere in the
+            scan code, so it cannot visit, fetch, resolve or render the link. Checking a link therefore cannot alert
+            whoever sent it, and the service cannot be tricked into making requests on an attacker’s behalf.
           </p>
-        </section>
-
-        {/* No fetching */}
-        <section className="panel border-accent/25 p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-text">
-            <Wifi size={18} className="text-accent" aria-hidden />
-            The destination website is never contacted
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-text-dim">
-            There is no HTTP client anywhere in the scan code path. The scanner
-            cannot visit, fetch, resolve or render the submitted URL — which
-            removes an entire class of server-side request forgery (SSRF) risks
-            and means the analysis never alerts the operator of a malicious
-            site. It also defines the tool's honest boundary:{" "}
-            <strong className="text-text">
-              URL-only analysis cannot see what a website actually serves.
-            </strong>
+          <p>
+            The same boundary limits what it can know: a URL-only check cannot see what a website actually serves.
           </p>
-        </section>
+        </ArticleSection>
 
-        {/* Storage */}
-        <section className="panel p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-text">
-            <Database size={18} className="text-accent" aria-hidden />
-            Whether scans are stored, and how to delete them
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-text-dim">
-            Storage is configurable in the backend <span className="font-mono text-info">.env</span>:
+        <ArticleSection id="accounts" title="Your account and who can see your checks" icon={UserCheck}>
+          <p>
+            Sign-in is handled by Supabase Auth; ThreatLens never stores your password. Every request to the API carries
+            a signed session token, and the server takes your identity only from that verified token.
           </p>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-text-dim">
-            <li className="flex gap-2.5">
-              <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              <span><span className="font-mono text-text">HISTORY_MODE=sqlite</span> (default): scan records stay in a local database file, capped at the most recent 500 entries. Each record stores the URL, classification, score, probability, timestamp, model version and the full result JSON so a scan can be reopened.</span>
-            </li>
-            <li className="flex gap-2.5">
-              <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              <span><span className="font-mono text-text">HISTORY_MODE=memory</span>: records live in RAM only and vanish when the server restarts.</span>
-            </li>
-            <li className="flex gap-2.5">
-              <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              <span><span className="font-mono text-text">HISTORY_MODE=disabled</span>: nothing is stored anywhere; the scanner works exactly the same.</span>
-            </li>
-          </ul>
-          <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-text-dim">
-            <Trash2 size={16} className="mt-0.5 shrink-0 text-info" aria-hidden />
-            Individual records and the entire history can be deleted from the{" "}
-            <Link to="/app/history" className="text-info hover:underline">History</Link> page or the DELETE API endpoints at any time.
-            This prototype is single-user: history is local to the deployment and no accounts exist.
+          <p>
+            When history is kept in Supabase, each query runs with your own token and the database’s row-level security
+            only returns rows that belong to you. Another user’s check is reported as “not found”, so its existence is
+            not revealed.
           </p>
-        </section>
+        </ArticleSection>
 
-        {/* External providers */}
-        <section className="panel p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-text">
-            <Network size={18} className="text-accent" aria-hidden />
-            What is sent to external providers
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-text-dim">
-            <strong className="text-text">Nothing.</strong> No threat-intelligence
-            provider is integrated; no generative-AI service is used at scan
-            time; no submitted URL ever leaves the deployment. The result panel
-            reports the threat-intelligence status as{" "}
-            <span className="font-mono text-xs text-warn">unavailable — not integrated</span>{" "}
-            rather than simulating a lookup. If a provider is added in the
-            future, that will be a separate, documented data-flow decision.
+        <ArticleSection id="storage" title="What is stored, and how to delete it" icon={Database}>
+          <p>The server operator chooses one of four history modes:</p>
+          <TextList
+            items={[
+              <><strong>Supabase</strong>: checks are stored in Postgres, private to your account by row-level security.</>,
+              <><strong>SQLite</strong>: checks are stored in a database file on the server, capped at the latest 500 per account.</>,
+              <><strong>Memory</strong>: checks are kept only until the server restarts.</>,
+              <><strong>Disabled</strong>: nothing is stored; checking works exactly the same.</>,
+            ]}
+          />
+          <p>
+            A stored check holds the link, the verdict, the score and the evidence shown to you. You can delete one
+            check, or your whole history, from the <Link to="/app/history" className="link">History</Link> page at any
+            time.
           </p>
-        </section>
+        </ArticleSection>
 
-        {/* What the system cannot determine */}
-        <section className="panel p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-text">
-            <EyeOff size={18} className="text-accent" aria-hidden />
-            What the system cannot determine
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-text-dim">
-            <li>• Whether the destination page is malicious — the site is never visited.</li>
-            <li>• Whether a domain has a known bad or good reputation.</li>
-            <li>• Whether novel phishing techniques that differ from the training data will be caught.</li>
-            <li>• Whether the estimated probability reflects real-world risk — it is uncalibrated.</li>
-            <li>• Intent. A suspicious-looking URL is not proof of malicious intent, and a clean-looking URL is not proof of safety.</li>
-          </ul>
-        </section>
-
-        {/* Model limitations */}
-        <section className="panel p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-text">
-            <ShieldAlert size={18} className="text-accent" aria-hidden />
-            Known model limitations
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-text-dim">
-            <li>• The classifier makes mistakes in both directions; see the published confusion matrix.</li>
-            <li>• The training corpus is a public research snapshot — real-world traffic mix and current campaigns differ.</li>
-            <li>• Dataset bias affects performance: benign URLs skew towards well-known sites, so less-famous legitimate sites with unusual structures are more likely to be flagged.</li>
-            <li>• Lexical signals can be trivially changed by attackers; the model must be retrained regularly to stay relevant.</li>
-            <li>• Classification bands are decision aids, not measured risk levels.</li>
-          </ul>
-        </section>
-
-        {/* Responsible use */}
-        <section className="panel border-warn/25 p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-text">
-            <FileWarning size={18} className="text-warn" aria-hidden />
-            Responsible-use guidance
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-text-dim">
-            <li>• Treat ThreatLens as one signal among several — never as a permission to trust a link.</li>
-            <li>• Verify domains through independently obtained official sources (type them yourself, or use a bookmark).</li>
-            <li>• Report suspected phishing through your institution's official process (at AIU: the campus IT service desk).</li>
-            <li>• Never enter credentials or payment details into a page you reached via an unverified link.</li>
-            <li>• Never open a suspicious link “to check it” — including to test this tool.</li>
-          </ul>
-        </section>
-
-        {/* Data protection note */}
-        <section className="panel p-5 sm:p-6">
-          <h2 className="text-base font-semibold text-text">
-            A note on data protection (Malaysia)
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-text-dim">
-            This prototype processes URL strings locally and stores, at most,
-            the scan records described above. It is designed to minimise
-            personal-data exposure, consistent with data-protection good
-            practice and with the principles of Malaysia's Personal Data
-            Protection Act 2010 (PDPA). This statement is an engineering
-            description, <strong className="text-text">not legal advice or a
-            compliance certification</strong>: no regulatory approval is claimed
-            or implied. Operators deploying the tool in production should
-            conduct their own data-protection assessment.
+        <ArticleSection id="third-parties" title="What leaves the service" icon={Globe}>
+          <p>
+            <strong>No submitted link is sent to any third party.</strong> No threat-intelligence service is connected
+            and no generative-AI service runs during a check; the result says “unavailable” rather than simulating a
+            reputation lookup. Fonts are served by ThreatLens itself, not by a font CDN.
           </p>
-        </section>
-      </div>
+        </ArticleSection>
+
+        <ArticleSection id="limits" title="Limits you should know" icon={ShieldAlert}>
+          <TextList
+            items={[
+              "The model makes mistakes in both directions; the evaluation page publishes how often.",
+              "A “likely benign” verdict is not a safety certificate, and a suspicious one is not proof of intent.",
+              "It learned from a public research corpus; current campaigns and real traffic differ from it.",
+              "Attackers can change the wording of links, so the model needs retraining over time.",
+              "Genuine login pages of large platforms can score as high risk, because phishing imitates them.",
+            ]}
+          />
+        </ArticleSection>
+
+        <ArticleSection id="responsible-use" title="Using ThreatLens responsibly" icon={Scale}>
+          <TextList
+            items={[
+              "Treat the verdict as one piece of evidence, never as permission to trust a link.",
+              "Reach important sites by typing the address yourself or using a bookmark.",
+              "Report suspected phishing through your institution’s official channel (at AIU, the campus IT service desk).",
+              "Never open a suspicious link to check it, including to test this tool.",
+            ]}
+          />
+          <p className="rounded-[var(--radius-control)] bg-surface-2 p-4 text-[0.9375rem]">
+            <strong>Data protection.</strong> ThreatLens is designed to minimise personal data, in line with the
+            principles of Malaysia’s Personal Data Protection Act 2010. This is an engineering description, not legal
+            advice or a compliance certification; anyone deploying it should make their own assessment.
+          </p>
+        </ArticleSection>
+      </Article>
     </Layout>
   );
 }

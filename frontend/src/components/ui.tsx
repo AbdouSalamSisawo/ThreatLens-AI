@@ -217,3 +217,36 @@ export function ConfirmDialog({
     </dialog>
   );
 }
+
+/** Long-form reading page: a readable single column, headings carry structure. */
+export function Article({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="mx-auto max-w-[760px] px-4 py-10 sm:px-6 lg:py-14">
+      <PageHeader title={title} description={description} />
+      <div className="mt-10 space-y-12">{children}</div>
+    </div>
+  );
+}
+
+export function ArticleSection({ id, title, icon: Icon, children }: { id: string; title: string; icon?: LucideIcon; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id} className="flex items-center gap-2.5 text-[1.375rem] font-bold leading-tight text-text">
+        {Icon && <Icon size={22} className="shrink-0 text-accent" aria-hidden />}
+        {title}
+      </h2>
+      <div className="mt-4 space-y-4 text-[1.0625rem] leading-relaxed text-text-dim [&_strong]:text-text">{children}</div>
+    </section>
+  );
+}
+
+/** Bulleted list styled for running text. */
+export function TextList({ items }: { items: ReactNode[] }) {
+  return (
+    <ul className="list-disc space-y-2 pl-6 marker:text-text-faint">
+      {items.map((it, i) => (
+        <li key={i}>{it}</li>
+      ))}
+    </ul>
+  );
+}
