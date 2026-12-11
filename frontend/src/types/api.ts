@@ -143,6 +143,12 @@ export interface FullMetrics extends ModelInfo {
   evaluation_notes: string[];
 }
 
+/** GET /api/history/{id}: the stored row, with the full scan result (when
+    the store kept it) nested under `result`. */
+export interface StoredScan extends HistoryItem {
+  result: ScanResult | null;
+}
+
 export interface HistoryItem {
   id: string;
   created_at: string;

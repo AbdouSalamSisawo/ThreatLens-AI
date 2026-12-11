@@ -6,6 +6,7 @@ import { LandingPage } from "./pages/LandingPage";
 import { ScannerPage } from "./pages/ScannerPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { HistoryPage } from "./pages/HistoryPage";
+import { ScanRecordPage } from "./pages/ScanRecordPage";
 import { HowItWorksPage } from "./pages/HowItWorksPage";
 import { ModelPerformancePage } from "./pages/ModelPerformancePage";
 import { SecurityPrivacyPage } from "./pages/SecurityPrivacyPage";
@@ -94,7 +95,7 @@ export default function App() {
               path="/app/history/:scanId"
               element={
                 <RequireAuth>
-                  <HistoryPage />
+                  <ScanRecordPage />
                 </RequireAuth>
               }
             />

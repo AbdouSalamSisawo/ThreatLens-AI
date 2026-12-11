@@ -14,6 +14,7 @@ import type {
   ProfileResponse,
   ReadyData,
   ScanResult,
+  StoredScan,
 } from "../types/api";
 import { getAccessToken, notifyUnauthorized } from "../auth/authToken";
 
@@ -120,7 +121,7 @@ export const api = {
     if (params.order) q.set("order", params.order);
     return request<HistoryResponse>(`/api/history?${q.toString()}`);
   },
-  getScan: (id: string) => request<ScanResult & { created_at: string }>(`/api/history/${id}`),
+  getScan: (id: string) => request<StoredScan>(`/api/history/${encodeURIComponent(id)}`),
   deleteScan: (id: string) =>
     request<{ deleted: boolean }>(`/api/history/${id}`, { method: "DELETE" }),
   clearHistory: () =>
