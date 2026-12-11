@@ -10,7 +10,6 @@ import {
   Info,
   Loader2,
   MailCheck,
-  ShieldCheck,
   UserPlus,
 } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
@@ -320,7 +319,7 @@ export function SignupPage() {
                 ) : (
                   <UserPlus size={16} aria-hidden />
                 )}
-                {submitting ? "Creating account…" : "Create Account"}
+                {submitting ? "Creating account…" : "Create account"}
               </button>
             </div>
           </form>
@@ -362,10 +361,9 @@ export function SignupPage() {
           </p>
         </div>
 
-        <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[0.8125rem] text-text-faint">
-          <ShieldCheck size={13} aria-hidden />
-          Passwords are handled exclusively by Supabase Auth — never stored in
-          this application.
+        <p className="mx-auto mt-6 max-w-sm text-center text-[0.8125rem] text-text-faint">
+          Your password goes straight to Supabase Auth. ThreatLens never sees
+          or stores it.
         </p>
       </div>
     </div>
