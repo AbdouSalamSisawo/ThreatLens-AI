@@ -4,7 +4,7 @@
    these instead of hand-rolling variants, so spacing, type and colour stay
    consistent across the product. Visual rules live in styles/index.css. */
 
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import { AlertCircle, CheckCircle2, Info, Loader2, TriangleAlert, type LucideIcon } from "lucide-react";
 
@@ -161,5 +161,59 @@ export function Fact({ label, children }: { label: ReactNode; children: ReactNod
       <dt className="text-sm text-text-faint">{label}</dt>
       <dd className="mt-0.5 text-[0.9375rem] font-semibold text-text">{children}</dd>
     </div>
+  );
+}
+
+/** Confirmation for destructive actions. Built on the native <dialog>, which
+    traps focus, closes on Escape and restores focus to the trigger. */
+export function ConfirmDialog({
+  open,
+  title,
+  children,
+  confirmLabel,
+  busy = false,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  children: ReactNode;
+  confirmLabel: string;
+  busy?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="confirm-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) onCancel();
+      }}
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-[var(--radius-card)] border border-border bg-surface p-0 text-text shadow-[var(--shadow-pop)] backdrop:bg-text/40"
+    >
+      <div className="p-6">
+        <h2 id="confirm-title" className="text-lg font-bold">
+          {title}
+        </h2>
+        <div className="mt-2 text-[0.9375rem] text-text-dim">{children}</div>
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <Button variant="secondary" onClick={onCancel} disabled={busy} autoFocus>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={onConfirm} loading={busy}>
+            {confirmLabel}
+          </Button>
+        </div>
+      </div>
+    </dialog>
   );
 }
