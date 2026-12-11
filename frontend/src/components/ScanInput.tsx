@@ -1,74 +1,61 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { Search, Loader2, ExternalLink } from "lucide-react";
+import { ScanSearch } from "lucide-react";
 import { api, ApiRequestError } from "../services/api";
 import type { ScanResult } from "../types/api";
 
-const EXAMPLES: { label: string; url: string; note: string }[] = [
-  {
-    label: "Ordinary site",
-    url: "https://www.wikipedia.org/",
-    note: "A well-known website.",
-  },
-  {
-    label: "Suspicious-looking",
-    url: "http://paypal-secure-login.verify-account.example.tk/login/confirm.php?user=x",
-    note: "Non-operational example address built for demonstration (RFC 2606 / TEST-NET style). The real model decides — do not assume the label.",
-  },
-  {
-    label: "Misleading structure",
-    url: "https://www.google.com.search-results.example.com/account/verify?id=4821",
-    note: "A real brand token placed before the actual domain.",
-  },
-  {
-    label: "Unusually long",
-    url:
-      "https://example.com/very/long/path/" + "segment/".repeat(8) + "?q=" + "a".repeat(40),
-    note: "Deep path and long query string.",
-  },
-  {
-    label: "Malformed",
-    url: "ht!tp://not-a-valid-url",
-    note: "Rejected by validation — no scan happens.",
-  },
+/* Example inputs for demonstrations. Suspicious-looking ones use reserved,
+   non-operational names (RFC 2606) - the model decides, the label does not. */
+const EXAMPLES: { label: string; url: string }[] = [
+  { label: "A familiar site", url: "https://www.wikipedia.org/" },
+  { label: "A brand before the real domain", url: "https://www.google.com.search-results.example.com/account/verify?id=4821" },
+  { label: "A login lure", url: "http://paypal-secure-login.verify-account.example.tk/login/confirm.php?user=x" },
 ];
+
+const MAX_URL_LENGTH = 2048;
+
+/** Client-side checks mirror the server's rules so obvious mistakes never leave the browser. */
+export function validateUrlInput(raw: string): string | null {
+  const value = raw.trim();
+  if (!value) return "Paste a link to check, for example https://example.com.";
+  if (value.length > MAX_URL_LENGTH) return `This link is longer than the ${MAX_URL_LENGTH.toLocaleString()} characters ThreatLens accepts.`;
+  const scheme = value.match(/^([a-z][a-z0-9+.-]*):/i)?.[1]?.toLowerCase();
+  if (scheme && scheme !== "http" && scheme !== "https" && !/^[a-z0-9-]+\.[a-z]/i.test(value)) {
+    return `Only web links starting with http:// or https:// can be checked (this one starts with “${scheme}:”).`;
+  }
+  if (/\s/.test(value)) return "A link cannot contain spaces. Check that you copied the whole address.";
+  return null;
+}
 
 export function ScanInput({
   onResult,
   onError,
   onScanningChange,
-  compact = false,
 }: {
   onResult: (r: ScanResult) => void;
   onError: (e: ApiRequestError) => void;
   onScanningChange?: (scanning: boolean) => void;
-  compact?: boolean;
 }) {
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  async function submit(urlOverride?: string) {
-    const candidate = (urlOverride ?? value).trim();
-    if (!candidate) {
-      setLocalError("Enter a URL to analyse, for example https://example.com");
+  async function submit() {
+    const candidate = value.trim();
+    const problem = validateUrlInput(candidate);
+    if (problem) {
+      setLocalError(problem);
       inputRef.current?.focus();
       return;
     }
-    if (loading) return; // prevent double submission
+    if (loading) return; // no double submission
     setLocalError(null);
     setLoading(true);
     onScanningChange?.(true);
     try {
-      const result = await api.scan(candidate);
-      onResult(result);
+      onResult(await api.scan(candidate));
     } catch (err) {
-      onError(
-        err instanceof ApiRequestError
-          ? err
-          : new ApiRequestError("Unexpected error while scanning.", "unknown", 0),
-      );
+      onError(err instanceof ApiRequestError ? err : new ApiRequestError("Unexpected error while checking the link.", "unknown", 0));
     } finally {
       setLoading(false);
       onScanningChange?.(false);
@@ -76,113 +63,71 @@ export function ScanInput({
   }
 
   return (
-    <div className={compact ? "" : "w-full"}>
+    <div>
       <form
-        className="flex flex-col gap-3 sm:flex-row"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
-        noValidate
       >
-        <div className="relative flex-1">
-          <label htmlFor="scan-url-input" className="sr-only">
-            URL to analyse
-          </label>
-          <Search
-            size={18}
-            aria-hidden
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-faint"
-          />
+        <label htmlFor="scan-url-input" className="field-label">
+          Link to check
+        </label>
+        <div className="mt-2 flex flex-col gap-3 sm:flex-row">
           <input
             id="scan-url-input"
             ref={inputRef}
             type="text"
             inputMode="url"
             autoComplete="off"
+            autoCapitalize="off"
             spellCheck={false}
-            placeholder="https://example.com or example.com"
+            placeholder="https://example.com/page"
             value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                void submit();
-              }
+            onChange={(e) => {
+              setValue(e.target.value);
+              if (localError) setLocalError(null);
             }}
             disabled={loading}
-            aria-invalid={!!localError}
-            aria-describedby="scan-url-help"
-            className={`h-12 w-full rounded-lg border bg-bg-deep pl-10 pr-3 font-mono text-sm text-text placeholder:text-text-faint disabled:opacity-60 ${
-              localError ? "border-danger/60" : "border-border-strong"
-            } focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent`}
+            aria-invalid={localError ? true : undefined}
+            aria-describedby={localError ? "scan-url-error" : "scan-url-help"}
+            className="input min-h-[3.25rem] flex-1 font-mono text-[1rem] disabled:opacity-60"
           />
+          <button type="submit" disabled={loading} className="btn btn-primary min-h-[3.25rem] px-6" aria-busy={loading || undefined}>
+            <ScanSearch size={18} aria-hidden />
+            {loading ? "Checking…" : "Check link"}
+          </button>
         </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-6 text-sm font-semibold text-bg transition-colors hover:bg-accent/85 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {loading ? (
-            <Loader2 size={17} className="animate-spin" aria-hidden />
-          ) : (
-            <Search size={17} aria-hidden />
-          )}
-          {loading ? "Analysing…" : "Analyse URL"}
-        </button>
-      </form>
-
-      <div id="scan-url-help" className="mt-2.5 space-y-1">
-        {localError && (
-          <p role="alert" className="text-sm text-danger">
+        {localError ? (
+          <p id="scan-url-error" role="alert" className="mt-2 text-[0.9375rem] font-semibold text-danger">
             {localError}
           </p>
-        )}
-        {!localError && (
-          <p className="text-xs leading-relaxed text-text-dim">
-            Analysis is based on the URL's structure and a machine-learning
-            model trained on public datasets. The destination website is{" "}
-            <strong className="text-text">never contacted</strong>. Scans may
-            be stored locally according to the configured{" "}
-            <Link to="/security-privacy" className="text-info hover:underline">
-              history policy
-            </Link>
-            . A benign result is not a safety guarantee.
+        ) : (
+          <p id="scan-url-help" className="field-hint mt-2">
+            Full links and bare domains both work. ThreatLens reads the address only; the link is never opened.
           </p>
         )}
-      </div>
+      </form>
 
-      {!compact && (
-        <div className="mt-5">
-          <p className="text-xs font-medium uppercase tracking-wider text-text-faint">
-            Example inputs <span className="normal-case tracking-normal">(documented, non-operational where suspicious-looking)</span>
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2" role="list">
-            {EXAMPLES.map((ex) => (
-              <button
-                key={ex.label}
-                type="button"
-                role="listitem"
-                disabled={loading}
-                title={ex.note}
-                onClick={() => {
-                  setValue(ex.url);
-                  setLocalError(null);
-                }}
-                className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs text-text-dim transition-colors hover:border-accent/40 hover:text-text disabled:opacity-50"
-              >
-                {ex.label}
-              </button>
-            ))}
-            <Link
-              to="/how-it-works"
-              className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs text-info hover:underline"
-            >
-              How analysis works <ExternalLink size={12} aria-hidden />
-            </Link>
-          </div>
-        </div>
-      )}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <span className="text-[0.875rem] text-text-faint">Try an example:</span>
+        {EXAMPLES.map((ex) => (
+          <button
+            key={ex.label}
+            type="button"
+            disabled={loading}
+            onClick={() => {
+              setValue(ex.url);
+              setLocalError(null);
+              inputRef.current?.focus();
+            }}
+            className="min-h-9 rounded-full border border-border-strong bg-surface px-3 text-[0.875rem] text-text-dim transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+          >
+            {ex.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
