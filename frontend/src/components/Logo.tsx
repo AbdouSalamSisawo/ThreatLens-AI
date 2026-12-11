@@ -1,38 +1,13 @@
-/* ThreatLens AI wordmark: shield + lens mark, consistent across the app. */
+/* ThreatLens AI mark: a lens examining a path separator - the product reads a
+   link's structure, it never visits it. Flat, two colours, legible at 16 px. */
 
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      role="img"
-      aria-label="ThreatLens AI logo"
-    >
-      <path
-        d="M32 8 L50 15 V30 C50 43 42.5 52 32 56 C21.5 52 14 43 14 30 V15 Z"
-        fill="none"
-        stroke="#38D9C3"
-        strokeWidth="3"
-      />
-      <circle
-        cx="32"
-        cy="30"
-        r="9"
-        fill="none"
-        stroke="#66B9FF"
-        strokeWidth="2.5"
-      />
-      <line
-        x1="38.5"
-        y1="36.5"
-        x2="46"
-        y2="44"
-        stroke="#66B9FF"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <circle cx="32" cy="30" r="3" fill="#38D9C3" />
+    <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label="ThreatLens AI">
+      <rect width="32" height="32" rx="8" fill="#2B2FA0" />
+      <circle cx="14" cy="14" r="7.25" fill="none" stroke="#FFFFFF" strokeWidth="2.5" />
+      <path d="M19.4 19.4 25 25" stroke="#FFFFFF" strokeWidth="2.75" strokeLinecap="round" />
+      <path d="M15.6 10.4 12.4 17.6" stroke="#E0E3FF" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -40,16 +15,10 @@ export function LogoMark({ size = 28 }: { size?: number }) {
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <LogoMark size={compact ? 24 : 28} />
-      <span className="leading-none">
-        <span className="block font-semibold tracking-tight text-text">
-          ThreatLens<span className="text-accent"> AI</span>
-        </span>
-        {!compact && (
-          <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.18em] text-text-dim">
-            Explainable URL Detection
-          </span>
-        )}
+      <LogoMark size={compact ? 28 : 32} />
+      <span className="leading-tight">
+        <span className="block text-[1.0625rem] font-bold tracking-[-0.01em] text-text">ThreatLens AI</span>
+        {!compact && <span className="block text-[0.8125rem] text-text-faint">Explainable phishing-link checks</span>}
       </span>
     </span>
   );

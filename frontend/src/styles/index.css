@@ -1,57 +1,326 @@
 @import "tailwindcss";
 
+/* Self-hosted typefaces (no third-party font requests: privacy is a product
+   promise). Atkinson Hyperlegible was designed by the Braille Institute to
+   keep look-alike characters distinct (l / 1 / I, O / 0, rn / m) - the very
+   characters phishing domains abuse. The mono cut is used only for URLs. */
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/atkinson-hyperlegible-mono";
+
+/* ==========================================================================
+   ThreatLens AI design tokens
+   --------------------------------------------------------------------------
+   Paper and ink, one ultramarine brand colour, and status colours reserved
+   for verdicts. Legacy token names (bg, surface, accent, text-dim, ...) are
+   kept so every page shares one palette.
+   ========================================================================== */
 @theme {
-  /* ThreatLens AI - security-ops palette */
-  --color-bg: #0b1016;
-  --color-bg-deep: #070b10;
-  --color-surface: #121a23;
-  --color-surface-2: #16212c;
-  --color-border: #1f2b38;
-  --color-border-strong: #2b3b4c;
-  --color-accent: #38d9c3;
-  --color-accent-dim: #1f8b7e;
-  --color-info: #66b9ff;
-  --color-text: #eaf0f6;
-  --color-text-dim: #9ba9b8;
-  --color-text-faint: #64748b;
-  --color-danger: #f0716c;
-  --color-warn: #e8b64c;
-  --color-ok: #4ade80;
+  /* Surfaces */
+  --color-bg: #f3f5f8;            /* paper: page background */
+  --color-bg-deep: #ffffff;       /* inputs and inset wells */
+  --color-surface: #ffffff;       /* cards, panels */
+  --color-surface-2: #f7f8fb;     /* subtle fills: table headers, hovers */
+  --color-border: #e1e5ec;        /* hairlines and card borders */
+  --color-border-strong: #c3cad6; /* dividers and secondary-button borders */
+  --color-control: #828c9e;       /* form-control boundary (3.4:1 on white, WCAG 1.4.11) */
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas,
-    monospace;
+  /* Ink */
+  --color-text: #121a2b;          /* primary text   (15.9:1 on paper) */
+  --color-text-dim: #465163;      /* secondary text  (7.4:1) */
+  --color-text-faint: #5b6577;    /* captions, metadata (5.4:1) */
 
-  --radius-card: 10px;
+  /* Brand: ultramarine, used for actions, links and the active state */
+  --color-accent: #2b2fa0;        /* primary actions (10.4:1 on white) */
+  --color-accent-strong: #1f2278; /* pressed / hover */
+  --color-accent-dim: #5156c4;
+  --color-accent-soft: #e0e3ff;   /* evidence highlight, selected rows */
+  --color-info: #2b2fa0;          /* links share the brand colour */
+
+  /* Verdicts: reserved meaning, always paired with an icon and a label */
+  --color-danger: #b42318;        /* high risk */
+  --color-danger-soft: #fef3f2;
+  --color-danger-line: #fda29b;
+  --color-warn: #a54907;          /* suspicious (5.7:1 on its soft fill) */
+  --color-warn-soft: #fffaeb;
+  --color-warn-line: #fdc66e;
+  --color-ok: #067647;            /* likely benign */
+  --color-ok-soft: #ecfdf3;
+  --color-ok-line: #75e0a7;
+  --color-neutral: #465163;       /* uncertain / not available */
+  --color-neutral-soft: #f2f4f7;
+  --color-neutral-line: #d0d5dd;
+
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace,
+    "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Radius by hierarchy: controls 8, cards 12, pills full */
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  --shadow-pop: 0 12px 32px -12px rgb(18 26 43 / 0.28), 0 2px 6px rgb(18 26 43 / 0.08);
+
+  --breakpoint-xs: 26rem;
 }
 
 /* ---------- base ---------- */
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  font-feature-settings: "kern", "liga";
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 ::selection {
-  background: rgba(56, 217, 195, 0.25);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
 }
 
-/* Accessible focus */
+/* Visible, consistent keyboard focus everywhere (WCAG 2.4.7 / 2.4.11) */
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
-/* Slim scrollbars for data panes */
+/* ---------- components ---------- */
+
+@layer components {
+  /* Cards: white sheets on paper. One border, no decorative shadow. */
+  .panel {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  .panel-inset {
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  /* Buttons: one height scale, three emphasis levels, one destructive. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem; /* 44 px touch target */
+    padding: 0 1.125rem;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+  }
+  .btn-primary {
+    background-color: var(--color-accent);
+    color: #ffffff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-accent-strong);
+  }
+  .btn-secondary {
+    background-color: var(--color-surface);
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-surface-2);
+    border-color: var(--color-text-faint);
+  }
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--color-text-dim);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--color-neutral-soft);
+    color: var(--color-text);
+  }
+  .btn-danger {
+    background-color: var(--color-surface);
+    border-color: var(--color-danger-line);
+    color: var(--color-danger);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: var(--color-danger-soft);
+  }
+
+  /* Form fields */
+  .field-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .field-hint {
+    font-size: 0.8125rem;
+    color: var(--color-text-faint);
+  }
+  .input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-control);
+    background-color: var(--color-bg-deep);
+    color: var(--color-text);
+    font-size: 1rem;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .input::placeholder {
+    color: #687284; /* 4.9:1 */
+  }
+  .input:hover {
+    border-color: var(--color-text-dim);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+  .input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px var(--color-danger-soft);
+  }
+
+  /* Inline text links */
+  .link {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  }
+  .link:hover {
+    text-decoration-color: var(--color-accent);
+  }
+
+  /* URLs are always inert text, set in the disambiguating mono cut. */
+  .url-text {
+    font-family: var(--font-mono);
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+
+  /* Readable measure for running text */
+  .measure {
+    max-width: 68ch;
+  }
+}
+
+/* ---------- motion ---------- */
+
+/* Indeterminate progress for an in-flight scan (honest: no fake percentage) */
+@keyframes progress-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+.scanline-track {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-accent-soft);
+}
+.scanline-track::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 33%;
+  background: var(--color-accent);
+  border-radius: 999px;
+  animation: progress-slide 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* One reveal: a new result announces itself once. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-in {
+  animation: rise-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Legacy decoration from the previous theme, retired: kept as no-ops so
+   unmigrated markup renders cleanly until each page is redesigned. */
+.grid-bg,
+.ticks::before,
+.ticks::after {
+  background-image: none;
+  content: none;
+}
+.pulse-dot,
+.radar-sweep {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline-track::after,
+  .rise-in {
+    animation: none !important;
+  }
+  .scanline-track::after {
+    width: 100%;
+    opacity: 0.35;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Slim scrollbars for wide data panes */
 .slim-scroll::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -62,141 +331,4 @@ body {
 }
 .slim-scroll::-webkit-scrollbar-track {
   background: transparent;
-}
-
-/* ---------- signature surfaces ---------- */
-
-/* Subtle engineering grid used on hero / scanner panels */
-.grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(102, 185, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(102, 185, 255, 0.045) 1px, transparent 1px);
-  background-size: 36px 36px;
-}
-
-.panel {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-}
-
-.panel-inset {
-  background-color: var(--color-bg-deep);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-}
-
-/* Corner ticks - restrained technical detail */
-.ticks {
-  position: relative;
-}
-.ticks::before,
-.ticks::after {
-  content: "";
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-color: var(--color-accent-dim);
-  border-style: solid;
-  opacity: 0.7;
-}
-.ticks::before {
-  top: -1px;
-  left: -1px;
-  border-width: 1px 0 0 1px;
-}
-.ticks::after {
-  bottom: -1px;
-  right: -1px;
-  border-width: 0 1px 1px 0;
-}
-
-/* Scanning line during analysis (indeterminate, honest) */
-@keyframes scanline {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(400%);
-  }
-}
-.scanline-track {
-  position: relative;
-  overflow: hidden;
-  background: rgba(56, 217, 195, 0.08);
-}
-.scanline-track::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  width: 25%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(56, 217, 195, 0.65),
-    transparent
-  );
-  animation: scanline 1.4s linear infinite;
-}
-
-/* Slow radar sweep on landing hero */
-@keyframes sweep {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-.radar-sweep {
-  transform-origin: center;
-  animation: sweep 9s linear infinite;
-}
-
-@keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.pulse-dot {
-  animation: pulse-dot 2.2s ease-in-out infinite;
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.rise-in {
-  animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Reduced motion: disable decorative animation entirely */
-@media (prefers-reduced-motion: reduce) {
-  .scanline-track::after,
-  .radar-sweep,
-  .pulse-dot,
-  .rise-in {
-    animation: none !important;
-  }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* URL text wrapping */
-.url-text {
-  word-break: break-all;
-  overflow-wrap: anywhere;
 }

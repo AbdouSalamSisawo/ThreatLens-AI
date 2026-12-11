@@ -1,0 +1,165 @@
+/* ThreatLens AI design-system primitives.
+
+   One button scale, one page header, one alert, one empty state. Pages compose
+   these instead of hand-rolling variants, so spacing, type and colour stay
+   consistent across the product. Visual rules live in styles/index.css. */
+
+import type { ComponentProps, ReactNode } from "react";
+import { Link, type LinkProps } from "react-router-dom";
+import { AlertCircle, CheckCircle2, Info, Loader2, TriangleAlert, type LucideIcon } from "lucide-react";
+
+type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Size = "md" | "sm";
+
+function btnClass(variant: Variant, size: Size, extra?: string) {
+  return ["btn", `btn-${variant}`, size === "sm" ? "btn-sm" : "", extra ?? ""].filter(Boolean).join(" ");
+}
+
+export function Button({
+  variant = "secondary",
+  size = "md",
+  loading = false,
+  icon: Icon,
+  className,
+  children,
+  disabled,
+  ...rest
+}: ComponentProps<"button"> & { variant?: Variant; size?: Size; loading?: boolean; icon?: LucideIcon }) {
+  return (
+    <button
+      type="button"
+      className={btnClass(variant, size, className)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...rest}
+    >
+      {loading ? (
+        <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden />
+      ) : (
+        Icon && <Icon size={16} aria-hidden />
+      )}
+      {children}
+    </button>
+  );
+}
+
+export function ButtonLink({
+  variant = "secondary",
+  size = "md",
+  icon: Icon,
+  className,
+  children,
+  ...rest
+}: LinkProps & { variant?: Variant; size?: Size; icon?: LucideIcon }) {
+  return (
+    <Link className={btnClass(variant, size, className)} {...rest}>
+      {Icon && <Icon size={16} aria-hidden />}
+      {children}
+    </Link>
+  );
+}
+
+/** Title block at the top of every workspace and information page. */
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-text sm:text-[2rem]">
+          {title}
+        </h1>
+        {description && <p className="measure mt-2 text-base text-text-dim">{description}</p>}
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+/** Section heading inside a page. */
+export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 className="text-lg font-bold text-text">{children}</h2>
+      {aside}
+    </div>
+  );
+}
+
+const ALERT_TONES = {
+  info: { icon: Info, box: "border-accent/25 bg-accent-soft/50", ink: "text-accent" },
+  success: { icon: CheckCircle2, box: "border-ok-line bg-ok-soft", ink: "text-ok" },
+  warning: { icon: TriangleAlert, box: "border-warn-line bg-warn-soft", ink: "text-warn" },
+  danger: { icon: AlertCircle, box: "border-danger-line bg-danger-soft", ink: "text-danger" },
+} as const;
+
+export function Alert({
+  tone = "info",
+  title,
+  children,
+  role,
+}: {
+  tone?: keyof typeof ALERT_TONES;
+  title?: ReactNode;
+  children?: ReactNode;
+  role?: "alert" | "status";
+}) {
+  const t = ALERT_TONES[tone];
+  return (
+    <div role={role} className={`flex gap-3 rounded-[var(--radius-control)] border p-4 ${t.box}`}>
+      <t.icon size={18} className={`mt-0.5 shrink-0 ${t.ink}`} aria-hidden />
+      <div className="min-w-0 text-sm leading-relaxed text-text">
+        {title && <p className="font-bold">{title}</p>}
+        {children && <div className={title ? "mt-1 text-text-dim" : "text-text-dim"}>{children}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function EmptyState({
+  icon: Icon,
+  title,
+  children,
+  action,
+}: {
+  icon: LucideIcon;
+  title: ReactNode;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center px-6 py-12 text-center">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent">
+        <Icon size={22} aria-hidden />
+      </span>
+      <h3 className="mt-4 text-base font-bold text-text">{title}</h3>
+      {children && <p className="mt-1.5 max-w-sm text-sm text-text-dim">{children}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+export function Spinner({ label }: { label: string }) {
+  return (
+    <div role="status" aria-live="polite" className="flex items-center gap-3 text-sm text-text-dim">
+      <Loader2 size={18} className="animate-spin text-accent motion-reduce:animate-none" aria-hidden />
+      {label}
+    </div>
+  );
+}
+
+/** Label + value pair used in metadata grids. */
+export function Fact({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-sm text-text-faint">{label}</dt>
+      <dd className="mt-0.5 text-[0.9375rem] font-semibold text-text">{children}</dd>
+    </div>
+  );
+}
