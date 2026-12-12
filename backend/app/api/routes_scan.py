@@ -14,7 +14,6 @@ from app.services.feature_extractor import (
     parse_url,
 )
 from app.services.inference_service import InferenceError
-from app.services.reputation_service import NoProviderConfigured
 from app.utils.validation import validate_url_input
 from app.schemas.scan import ScanRequest, ScanResult
 
@@ -94,6 +93,27 @@ def scan_url(
             },
         ) from exc
 
+    # -- Reputation context (offline list; no network request) ------------------
+    threat_intel = state.reputation_service.check(url)
+    adjustment = None
+    if (
+        threat_intel.get("status") == "established_domain"
+        and prediction["classification"] != "likely_benign"
+    ):
+        # The model reads only the URL text and was trained with almost no
+        # legitimate sign-in pages, so it over-flags them on large sites.
+        # Its own score and explanation are kept and shown unchanged.
+        adjustment = {
+            "model_classification": prediction["classification"],
+            "reason": (
+                f"The model alone rated this link {_BAND_NAMES[prediction['classification']]}, "
+                f"but its real domain is {threat_intel.get('matched_domain')}, one of the most "
+                "widely linked sites on the web. Sign-in and account pages of large sites "
+                "often look like phishing to a model that reads only the address, so the "
+                "verdict was lowered to likely benign."
+            ),
+        }
+
     # -- Explanation -------------------------------------------------------------
     try:
         explanation = state.explanation_builder(
@@ -115,6 +135,18 @@ def scan_url(
                 "message": "The classification succeeded but explanation generation failed.",
             },
         )
+
+    if adjustment is not None:
+        domain = threat_intel.get("matched_domain")
+        explanation["recommended_actions"] = [
+            f"Before entering a password, check that the address bar shows {domain} "
+            "(or a subdomain of it) and nothing else around it.",
+            "If this link came in an unexpected email or message, open the site from "
+            "your own bookmark or by typing the address instead of following the link.",
+            "If a page on this site asks for details it would not normally need, stop "
+            "and contact the service through its official app or website.",
+        ]
+        prediction = {**prediction, "classification": "likely_benign"}
 
     # -- Optional persistence per configured policy -------------------------------
     # Ownership comes from the verified token, never from the browser.
@@ -139,7 +171,8 @@ def scan_url(
             from app.schemas.scan import ScanResult as SR
 
             full_result = _build_result(
-                state, record, url, parsed, prediction, explanation, scan_timestamp
+                state, record, url, parsed, prediction, explanation, scan_timestamp,
+                threat_intel, adjustment,
             )
             record["result"] = full_result.model_dump()
             state.history_store.save(record, user)
@@ -148,7 +181,10 @@ def scan_url(
         logger.exception("History persistence failed (scan result still returned)")
         history_saved = False
 
-    result = _build_result(state, record, url, parsed, prediction, explanation, scan_timestamp)
+    result = _build_result(
+        state, record, url, parsed, prediction, explanation, scan_timestamp,
+        threat_intel, adjustment,
+    )
     result.history_saved = history_saved
     logger.info(
         "scan %s %s -> %s (%.3f)", scan_id, redact_url(url),
@@ -157,8 +193,25 @@ def scan_url(
     return result
 
 
-def _build_result(state, record, url, parsed, prediction, explanation, scan_timestamp) -> ScanResult:
+_BAND_NAMES = {
+    "high_risk": "high risk",
+    "suspicious": "suspicious",
+    "likely_benign": "likely benign",
+}
+
+
+def _build_result(
+    state, record, url, parsed, prediction, explanation, scan_timestamp,
+    threat_intel, adjustment,
+) -> ScanResult:
     features = prediction["features"]
+    if threat_intel.get("provider") == "none":
+        source_note = "No reputation source is configured; the verdict is from the local model only."
+    else:
+        source_note = (
+            "Reputation context comes from an offline list of long-established domains, "
+            "not a live threat-intelligence feed; new or compromised sites are not covered."
+        )
     return ScanResult(
         scan_id=record["id"],
         url=url,
@@ -173,7 +226,8 @@ def _build_result(state, record, url, parsed, prediction, explanation, scan_time
             for k, v in features.items()
         ],
         explanation=explanation,
-        threat_intelligence=state.reputation_service.check(url),
+        threat_intelligence=threat_intel,
+        verdict_adjustment=adjustment,
         model_version=state.inference_service.model_version,
         model_id=state.inference_service.model_id,
         selected_model=state.inference_service.selected_model,
@@ -184,6 +238,6 @@ def _build_result(state, record, url, parsed, prediction, explanation, scan_time
             "A benign prediction does not guarantee the URL is safe.",
             "A phishing prediction is an estimate, not a confirmed threat.",
             "URL-only analysis cannot see page content or server behaviour.",
-            "No threat-intelligence provider is integrated; the prediction is from the local model only.",
+            source_note,
         ],
     )

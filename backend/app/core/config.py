@@ -68,10 +68,10 @@ class Settings(BaseSettings):
     # -- Rate limiting (in-process sliding window; single-instance only) ---------
     rate_limit_scan_per_minute: int = 30
 
-    # -- Optional integrations (none required for the core scanner) -----------------
-    # Reputation providers are NOT integrated in this prototype; the service
-    # reports an honest "not integrated" status.
-    reputation_providers: str = ""  # comma-separated; empty = none
+    # -- Reputation context (offline; no network request) ---------------------------
+    # "established_domains" = offline list of long-established domains, used to
+    # correct the model on genuine sign-in pages of large sites. Empty = none.
+    reputation_providers: str = "established_domains"  # comma-separated
 
     @property
     def cors_origin_list(self) -> list[str]:

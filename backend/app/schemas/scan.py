@@ -59,8 +59,19 @@ class Explanation(BaseModel):
 
 class ThreatIntelligenceStatus(BaseModel):
     provider: str
-    status: str  # confirmed_match | no_match | unknown | unavailable
+    # confirmed_match | established_domain | shared_hosting | external_redirect
+    # | no_match | unknown | unavailable
+    status: str
     message: str
+    matched_domain: str | None = None
+    source: str | None = None
+
+
+class VerdictAdjustment(BaseModel):
+    """Present when reputation context changed the model's band."""
+
+    model_classification: str  # the band the model alone produced
+    reason: str
 
 
 class ScanResult(BaseModel):
@@ -75,6 +86,7 @@ class ScanResult(BaseModel):
     observed_features: list[FeatureValue]
     explanation: Explanation
     threat_intelligence: ThreatIntelligenceStatus
+    verdict_adjustment: VerdictAdjustment | None = None
     model_version: str
     model_id: str
     selected_model: str
