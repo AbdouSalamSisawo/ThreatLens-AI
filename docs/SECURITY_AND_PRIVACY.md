@@ -63,7 +63,7 @@ Optional external lookups (none integrated) would be a separate, documented oper
 
 ## 8. External providers
 
-None integrated. The scan response's `threat_intelligence` object reports status `unavailable` with a plain-language message rather than simulating a lookup. "No match returned ≠ safe" semantics are codified in the reputation service interface for future providers.
+No live provider is integrated, and no submitted link leaves the service. The `established_domains` provider checks the link's host against a list bundled with the backend (Majestic Million top 10,000, CC BY 3.0, with shared hosting and shorteners removed) and reports `established_domain`, `shared_hosting`, `external_redirect` or `no_match`. Being listed is context, not proof of safety, and "no match" is not evidence either way. Details: [reputation-layer.md](reputation-layer.md).
 
 ## 9. Data-protection considerations (Malaysia)
 
@@ -72,7 +72,7 @@ The prototype is designed to minimise personal-data exposure: URL strings proces
 ## 10. What the system cannot determine
 
 - Whether the destination website is malicious or safe (it is never visited).
-- Reputation of a domain (no provider integrated).
+- Whether a domain is currently listed as malicious (no live threat-intelligence feed; the bundled list only says which domains are long established).
 - Whether novel phishing techniques differing from the training data will be caught.
 - Whether the model probability reflects real-world risk (uncalibrated estimate).
 - Intent behind a URL (suspicious-looking ≠ malicious; clean-looking ≠ safe).

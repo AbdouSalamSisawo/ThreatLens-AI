@@ -65,7 +65,8 @@ app/
 │   ├── history_service.py  # Null | Memory | SQLite stores behind one interface
 │   ├── supabase_store.py   # SupabaseHistoryStore + SupabaseProfileService:
 │   │                       #   every Data API call carries the caller's own JWT (RLS)
-│   └── reputation_service.py # provider seam (none integrated; honest status)
+│   ├── reputation_service.py # offline established-domain check (see docs/reputation-layer.md)
+│   └── domain_lists.py       # shared-hosting, shortener and public-suffix rules
 ├── ml/
 │   ├── model_loader.py     # trusted-artefact loading + schema guard
 │   └── model_metadata.py   # public metadata projection

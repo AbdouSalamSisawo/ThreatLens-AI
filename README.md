@@ -209,7 +209,7 @@ Details: [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md).
 - The classifier makes mistakes in both directions; dataset bias favours popular legitimate sites.
 - Phishing evolves; the model needs periodic retraining.
 - The rate limiter is per-process (single-instance deployment).
-- No threat-intelligence provider is integrated; the status is reported, never simulated.
+- No live threat-intelligence feed is integrated. An offline list of established domains corrects the model's false alarms on genuine sign-in pages of large sites ([docs/reputation-layer.md](docs/reputation-layer.md)); the model's own score is always shown.
 
 ## Further documentation
 

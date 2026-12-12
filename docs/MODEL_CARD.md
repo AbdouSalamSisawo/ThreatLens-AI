@@ -95,7 +95,7 @@ The backend shows the decomposition only when it reproduces the model's probabil
 ## 9. Known limitations and failure modes
 
 - **Short look-alike domains.** Bare domains such as `google-apps[.]cz` carry little lexical evidence. FNR is 41% in the shortest length quartile, against 14% overall. A URL-only model cannot tell which brand a short domain imitates.
-- **Genuine login pages of large platforms** score as phishing-like: Outlook web hosts in the Majestic probe, and Google's real sign-in URL (`accounts.google.com/signin/...`, 0.96) in the validator smoke test. Login vocabulary on an unfamiliar-looking host is exactly what phishing imitates.
+- **Genuine login pages of large platforms** score as phishing-like: Outlook web hosts in the Majestic probe, and Google's real sign-in URL (`accounts.google.com/signin/...`, 0.96) in the validator smoke test. Login vocabulary on an unfamiliar-looking host is exactly what phishing imitates. Only 0.8% of legitimate training URLs contain sign-in vocabulary, against 22.5% of phishing URLs; 23 of 50 real legitimate links were flagged in a later check. The application corrects this with an offline established-domain list (see [reputation-layer.md](reputation-layer.md)); the model itself is unchanged and a retrained v4 is planned.
 - **One corpus from about 2020, balanced 50/50.** Real traffic is mostly legitimate, so precision in deployment will be lower.
 - **Rare red flags.** Punycode, non-standard ports, executable downloads and credentials-in-URL almost never occur in the corpus, so the model has barely learned them.
 - **Approximate domains.** Registrable domains use a small suffix list, not the full Public Suffix List.
