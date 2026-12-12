@@ -42,8 +42,23 @@ export interface Explanation {
 
 export interface ThreatIntelligenceStatus {
   provider: string;
-  status: "confirmed_match" | "no_match" | "unknown" | "unavailable";
+  status:
+    | "confirmed_match"
+    | "established_domain"
+    | "shared_hosting"
+    | "external_redirect"
+    | "no_match"
+    | "unknown"
+    | "unavailable";
   message: string;
+  matched_domain?: string | null;
+  source?: string | null;
+}
+
+/** Present when reputation context changed the model's band. */
+export interface VerdictAdjustment {
+  model_classification: Classification;
+  reason: string;
 }
 
 export interface FeatureValue {
@@ -64,6 +79,8 @@ export interface ScanResult {
   observed_features: FeatureValue[];
   explanation: Explanation;
   threat_intelligence: ThreatIntelligenceStatus;
+  /** Missing on results saved before the reputation layer existed. */
+  verdict_adjustment?: VerdictAdjustment | null;
   model_version: string;
   model_id: string;
   selected_model: string;

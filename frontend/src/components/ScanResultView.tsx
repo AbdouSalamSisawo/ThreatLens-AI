@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, CircleHelp, Copy, ListChecks, Ruler, ScanSearch, TrendingDown, TrendingUp } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, CircleHelp, Copy, Layers, ListChecks, Ruler, ScanSearch, TrendingDown, TrendingUp, Waypoints } from "lucide-react";
 import type { ModelContribution, ScanResult } from "../types/api";
 import { CLASSIFICATION_META, SeverityDot, StatusBadge } from "./StatusBadge";
 
@@ -36,16 +36,24 @@ function probabilityText(p: number) {
 }
 
 /** The score on the same 0-100 scale the bands are defined on. */
-function ScoreScale({ score, classification }: { score: number; classification: ScanResult["classification"] }) {
+function ScoreScale({
+  score,
+  classification,
+  label = "risk score out of 100",
+}: {
+  score: number;
+  classification: ScanResult["classification"];
+  label?: string;
+}) {
   const meta = CLASSIFICATION_META[classification];
   const left = Math.min(100, Math.max(0, score));
   return (
     <div>
       <p className="flex items-baseline gap-2">
         <span className={`text-[2.5rem] font-bold leading-none ${meta.text}`}>{score}</span>
-        <span className="text-[0.9375rem] text-text-faint">risk score out of 100</span>
+        <span className="text-[0.9375rem] text-text-faint">{label}</span>
       </p>
-      <div className="relative mt-4" role="img" aria-label={`Risk score ${score} of 100, in the ${meta.label} band (${meta.range}).`}>
+      <div className="relative mt-4" role="img" aria-label={`${label === "risk score out of 100" ? "Risk score" : "Model risk score"} ${score} of 100, in the ${meta.label} band (${meta.range}).`}>
         <div className="flex h-2 overflow-hidden rounded-full">
           <div className="bg-ok/25" style={{ width: "50%" }} />
           <div className="bg-warn/25" style={{ width: "30%" }} />
@@ -141,8 +149,31 @@ function Disclosure({ title, children }: { title: string; children: React.ReactN
   );
 }
 
+/** Reputation context worth showing next to the verdict (not "no listing"). */
+function SiteContext({ ti }: { ti: ScanResult["threat_intelligence"] }) {
+  const shown = {
+    established_domain: { icon: BadgeCheck, title: "Established site" },
+    shared_hosting: { icon: Layers, title: "Shared hosting" },
+    external_redirect: { icon: Waypoints, title: "Points to another site" },
+  } as const;
+  const entry = shown[ti.status as keyof typeof shown];
+  if (!entry) return null;
+  const Icon = entry.icon;
+  return (
+    <div className="mt-4 flex gap-3 rounded-lg border border-border bg-surface-2 p-3.5">
+      <Icon size={20} className="mt-0.5 shrink-0 text-text-dim" aria-hidden />
+      <p className="text-[0.9375rem] text-text">
+        <span className="font-bold">{entry.title}.</span> {ti.message}
+      </p>
+    </div>
+  );
+}
+
 export function ScanResultView({ result, onRescan }: { result: ScanResult; onRescan: () => void }) {
   const meta = CLASSIFICATION_META[result.classification];
+  const adjustment = result.verdict_adjustment ?? null;
+  const modelBand = adjustment?.model_classification ?? result.classification;
+  const modelMeta = CLASSIFICATION_META[modelBand];
   const evidence = result.explanation.model_evidence;
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -155,7 +186,9 @@ export function ScanResultView({ result, onRescan }: { result: ScanResult; onRes
   const toBenign = evidence.top_contributions.filter((c) => c.direction === "toward_benign");
   const scale = Math.max(...evidence.top_contributions.map((c) => Math.abs(c.contribution)), 1e-9);
   const units = evidence.method === "tree_path" ? "pts" : "log-odds";
-  const summaryForClipboard = `ThreatLens AI: ${meta.label} (risk score ${result.risk_score}/100) for ${result.url} — model ${result.model_version}, ${new Date(result.scan_timestamp).toLocaleString()}`;
+  const summaryForClipboard = adjustment
+    ? `ThreatLens AI: ${meta.label} for ${result.url} (the model alone rated it ${modelMeta.label}, risk score ${result.risk_score}/100; lowered because ${result.threat_intelligence.matched_domain ?? "the domain"} is an established site) — model ${result.model_version}, ${new Date(result.scan_timestamp).toLocaleString()}`
+    : `ThreatLens AI: ${meta.label} (risk score ${result.risk_score}/100) for ${result.url} — model ${result.model_version}, ${new Date(result.scan_timestamp).toLocaleString()}`;
 
   return (
     <section aria-labelledby="result-heading" className="rise-in space-y-6">
@@ -165,7 +198,7 @@ export function ScanResultView({ result, onRescan }: { result: ScanResult; onRes
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge classification={result.classification} />
-              {result.is_uncertain && (
+              {result.is_uncertain && !adjustment && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-line bg-neutral-soft px-3 py-1 text-sm font-bold text-neutral">
                   <CircleHelp size={16} aria-hidden />
                   Uncertain
@@ -173,16 +206,34 @@ export function ScanResultView({ result, onRescan }: { result: ScanResult; onRes
               )}
             </div>
             <h2 ref={headingRef} id="result-heading" tabIndex={-1} className="mt-3 text-[1.5rem] font-bold leading-tight text-text outline-none sm:text-[1.75rem]">
-              {meta.headline}
+              {adjustment ? "The real domain is an established site" : meta.headline}
             </h2>
             <p className="url-text mt-3 text-[0.9375rem] text-text-dim">{result.url}</p>
-            <p className="measure mt-4 text-[0.9375rem] text-text">{result.explanation.summary}</p>
+            {adjustment ? (
+              <>
+                <p className="measure mt-4 text-[0.9375rem] text-text">{adjustment.reason}</p>
+                <p className="measure mt-3 text-[0.9375rem] text-text-dim">
+                  <span className="font-semibold text-text">What the model alone concluded:</span>{" "}
+                  {result.explanation.summary}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="measure mt-4 text-[0.9375rem] text-text">{result.explanation.summary}</p>
+                <SiteContext ti={result.threat_intelligence} />
+              </>
+            )}
           </div>
           <div className="lg:border-l lg:border-border lg:pl-10">
-            <ScoreScale score={result.risk_score} classification={result.classification} />
+            <ScoreScale
+              score={result.risk_score}
+              classification={modelBand}
+              label={adjustment ? "the model’s risk score out of 100" : undefined}
+            />
             <p className="mt-3 text-[0.875rem] text-text-faint">
-              Estimated phishing probability {probabilityText(result.model_probability)}. An estimate from the model, not
-              a measured risk.
+              {adjustment
+                ? `The model alone put this in the ${modelMeta.label} band. Its estimated phishing probability is ${probabilityText(result.model_probability)}.`
+                : `Estimated phishing probability ${probabilityText(result.model_probability)}. An estimate from the model, not a measured risk.`}
             </p>
           </div>
         </div>
@@ -261,7 +312,7 @@ export function ScanResultView({ result, onRescan }: { result: ScanResult; onRes
               <li key={i}>{l}</li>
             ))}
             <li>
-              Threat intelligence: {result.threat_intelligence.message}
+              Site reputation: {result.threat_intelligence.message}
             </li>
           </ul>
         </Disclosure>

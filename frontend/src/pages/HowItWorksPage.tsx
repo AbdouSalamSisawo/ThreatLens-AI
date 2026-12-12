@@ -33,12 +33,17 @@ const STEPS = [
     title: "You get a verdict and next steps",
     body: "Below 50 is likely benign, 50 to 79 suspicious, 80 and above high risk; scores between 35 and 65 are also marked uncertain. The advice follows the verdict and the evidence, and never suggests opening the link.",
   },
+  {
+    title: "The domain is checked against a list of established sites",
+    body: "The model was trained with very few genuine sign-in pages, so it tends to flag the real login pages of large services. If the link’s real domain is one of about 9,700 long-established sites, and the link is not on a shared-hosting platform or carrying another site’s address, a suspicious or high-risk verdict is lowered to likely benign. The result says so and still shows the model’s own score. The list is bundled with ThreatLens; nothing is looked up online.",
+  },
 ];
 
 const SCOPE: { item: string; provided: boolean; note: string }[] = [
   { item: "A machine-learning estimate", provided: true, note: "How closely the link resembles known phishing. It can be wrong in both directions." },
   { item: "Observed characteristics", provided: true, note: "Plain statements about what is in the address, such as an IP-address host." },
-  { item: "Reputation lookups", provided: false, note: "No threat-intelligence service is connected, so none is consulted or simulated." },
+  { item: "An established-site check", provided: true, note: "An offline list of long-established domains (from the Majestic Million). Being listed is context, not proof a page is safe." },
+  { item: "Live threat-intelligence lookups", provided: false, note: "No blocklist service is connected, so newly reported phishing sites are not recognised by name." },
   { item: "A verdict on the website itself", provided: false, note: "The page is never visited, so its content and behaviour are unknown." },
 ];
 

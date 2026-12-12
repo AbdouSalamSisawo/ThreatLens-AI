@@ -52,9 +52,9 @@ export function SecurityPrivacyPage() {
 
         <ArticleSection id="third-parties" title="What leaves the service" icon={Globe}>
           <p>
-            <strong>No submitted link is sent to any third party.</strong> No threat-intelligence service is connected
-            and no generative-AI service runs during a check; the result says “unavailable” rather than simulating a
-            reputation lookup. Fonts are served by ThreatLens itself, not by a font CDN.
+            <strong>No submitted link is sent to any third party.</strong> The established-site check uses a list
+            bundled with ThreatLens, so nothing is looked up online. No threat-intelligence service is connected and no
+            generative-AI service runs during a check. Fonts are served by ThreatLens itself, not by a font CDN.
           </p>
         </ArticleSection>
 

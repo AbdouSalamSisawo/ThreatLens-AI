@@ -56,9 +56,9 @@ export function AboutPage() {
           <TextList
             items={[
               "URL-only by design: page content and behaviour are out of scope.",
-              "No live threat-intelligence service is connected; the result says so rather than simulating one.",
+              "No live threat-intelligence service is connected. An offline list of established sites corrects the model on genuine sign-in pages, and the result always shows the model’s own score.",
               "Rate limiting is per server process, which suits a single-instance deployment.",
-              "Next: brand-similarity signals for look-alike domains, optional reputation lookups with a clear data-flow disclosure, and regular retraining on fresh data.",
+              "Next: brand-similarity signals for look-alike domains, retraining with genuine sign-in pages in the legitimate data, and optional live reputation lookups with a clear data-flow disclosure.",
             ]}
           />
         </ArticleSection>

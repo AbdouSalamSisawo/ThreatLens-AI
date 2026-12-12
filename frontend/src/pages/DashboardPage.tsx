@@ -136,7 +136,7 @@ function Overview({ data }: { data: DashboardData }) {
                     <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <StatusBadge classification={s.classification} size="sm" />
                       <span className="text-[0.8125rem] text-text-faint">
-                        Score {s.risk_score}, {formatRelative(s.created_at)}
+                        Model score {s.risk_score}, {formatRelative(s.created_at)}
                       </span>
                     </p>
                   </div>

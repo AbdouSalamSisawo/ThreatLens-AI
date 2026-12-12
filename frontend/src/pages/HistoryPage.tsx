@@ -213,7 +213,7 @@ export function HistoryPage() {
                     <tr>
                       <th scope="col" className="px-5 py-3 font-semibold">Link</th>
                       <th scope="col" className="px-3 py-3 font-semibold">Verdict</th>
-                      <th scope="col" className="px-3 py-3 text-right font-semibold">Score</th>
+                      <th scope="col" className="px-3 py-3 text-right font-semibold">Model score</th>
                       <th scope="col" className="px-3 py-3 font-semibold">Checked</th>
                       <th scope="col" className="px-3 py-3"><span className="sr-only">Actions</span></th>
                     </tr>
@@ -251,7 +251,7 @@ export function HistoryPage() {
                         <p className="url-text text-[0.9375rem] font-semibold text-accent">{s.url}</p>
                         <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                           <StatusBadge classification={s.classification} size="sm" />
-                          <span className="text-[0.8125rem] text-text-faint">Score {s.risk_score}, {formatRelative(s.created_at)}</span>
+                          <span className="text-[0.8125rem] text-text-faint">Model score {s.risk_score}, {formatRelative(s.created_at)}</span>
                         </p>
                       </Link>
                       <button
