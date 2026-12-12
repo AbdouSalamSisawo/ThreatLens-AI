@@ -1,6 +1,6 @@
 # Established-site check
 
-ThreatLens's model reads only the text of a link. This page explains why that made it flag genuine sign-in pages, what was added to correct it, how the correction was measured, and what is still to do.
+ThreatLens's model reads only the text of a link. This page explains why that made it flag genuine sign-in pages, what was added to correct it, how the correction was measured, and why a retrained model did not replace it.
 
 ## The problem
 
@@ -58,15 +58,36 @@ The model's probability, risk score, binary prediction and explanation are retur
 | Study dataset, 5,488 phishing URLs | 10 (0.18%) would be vouched for. Most are genuine login pages mislabelled as phishing in the source data, such as Microsoft and Google Workspace sign-in URLs |
 | Fresh OpenPhish feed, 300 URLs | **0** vouched for (176 on shared hosting, 124 unlisted) |
 
-The four links still flagged are `signin.aws.amazon.com` and `appleid.apple.com` (subdomains not on the list), `www.dropbox.com/login` (Dropbox is excluded because it hosts shared files) and an MDN page that the model scores 0.504.
+The sign-in URLs collected for the v4 experiment give a larger check of the app as deployed (model v3 plus this list):
+
+| Majestic rank of the site | Sign-in URLs | Flagged by the model alone | Flagged by the app |
+|---|---|---|---|
+| 1-1,000 | 360 | 82.8% | **7.5%** |
+| 1,001-10,000 | 409 | 79.7% | **3.9%** |
+| Above 10,000 | 393 | 83.7% | **83.7%** |
+
+The list is built from the same ranking, so its coverage of the top 10,000 is expected, not a finding. The last row is the real limit: sign-in pages of smaller sites get no help. In the top 1,000, most of a sample of the remaining flags were redirect or OAuth links that carry another site's address.
+
+Of the 50 links above, the four still flagged are `signin.aws.amazon.com` and `appleid.apple.com` (subdomains not on the list), `www.dropbox.com/login` (Dropbox is excluded because it hosts shared files) and an MDN page that the model scores 0.504.
 
 ## Limits
 
 - Being listed means a domain is long established, not that every page on it is safe. A compromised account page or user content at a path (a social-media profile, a shared note) on a listed domain inherits the domain's standing.
 - The shared-hosting list is necessarily incomplete. New free-hosting platforms appear constantly.
 - The list is a snapshot. Rankings change, and the list should be rebuilt periodically.
-- This is a correction layer, not a fix to the model. The model itself still over-flags sign-in pages on any site that is not listed.
+- This is a correction layer, not a fix to the model. The model itself still flags about 84% of genuine sign-in pages on sites that are not listed.
 
-## Next: fix the model (planned v4)
+## Retraining the model (v4): tried and rejected
 
-The lasting fix belongs in the research repository: add genuine sign-in and account URLs from legitimate services to the legitimate class, retrain, and re-run the evaluation on a fresh domain-disjoint test set. Because the v3 test set has already been used, v4 needs a new held-out set, and the manuscript's numbers will change. The sign-in vocabulary bias above is itself a finding worth reporting.
+On 13 December 2026 the model was retrained in the [research repository](https://github.com/AbdouSalamSisawo/Research_04_Phishing-url-detection-ML) with 772 genuine sign-in URLs added to the legitimate class. The rule for replacing v3 was committed before training. v4 met one of its four conditions, so **v3.0.0 stays deployed**.
+
+| Condition | Without the added URLs | v4 | Limit | Met |
+|---|---|---|---|---|
+| Sign-in pages wrongly flagged (350 URLs, never trained on) | 80.6% | 4.6% | at least 10 points lower | Yes |
+| Test PR-AUC | 0.950 | 0.938 | at most 0.010 lower | No |
+| Test recall | 86.0% | 82.1% | at most 2 points lower | No |
+| OpenPhish recall | 90.3% | 85.3% | at most 3 points lower | No |
+
+v4 fixed the false alarms but missed more phishing, mostly phishing pages that use sign-in words themselves. From the address alone, a genuine and a fake sign-in page can look nearly the same; knowing who owns the domain is what separates them, and that is what this check adds.
+
+An exploratory follow-up suggests that giving the added URLs a smaller training weight keeps most of the benefit at a lower cost. It needs a new evaluation set before it can be trusted.
