@@ -55,9 +55,9 @@ The classifier is built in a reproducible research notebook, kept in the separat
 
 | PR-AUC | ROC-AUC | Accuracy | Precision | Recall | Explanations |
 |---|---|---|---|---|---|
-| 0.945 (95% CI 0.924–0.962) | 0.950 | 0.887 | 0.882 | 0.861 | exact for every URL |
+| 0.939 (95% CI 0.914–0.958) | 0.945 | 0.879 | 0.879 | 0.845 | exact for every URL |
 
-The selected model is a tuned gradient-boosted tree ensemble. It flags 91% of fresh OpenPhish URLs and about 1% of the 1,000 most-linked legitimate domains, and edits that don't change a link's destination (such as adding `www.`) never change its verdict. The study also shows that random train/test splits would have overstated PR-AUC by about 0.03. Details: [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
+The deployed model (v5.0.0) is a tuned gradient-boosted tree ensemble, trained with genuine sign-in pages at a reduced weight so that it no longer flags most real login pages (false alarms on sign-in pages of smaller sites fell from 84% to about 20%, for 1.6 points of recall). It flags 90% of the 2025 OpenPhish snapshot, 71% of OpenPhish URLs from late 2026, and about 1% of the 1,000 most-linked legitimate domains, and edits that don't change a link's destination (such as adding `www.`) never change its verdict. The study also shows that random train/test splits would have overstated PR-AUC by about 0.03. Details: [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
 
 **Stack:** React 19, TypeScript, Vite, Tailwind CSS 4, Recharts, Framer Motion · Python 3.12, FastAPI, Pydantic, PyJWT · scikit-learn, pandas, NumPy · Supabase Auth + Postgres (RLS) · pytest.
 

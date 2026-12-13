@@ -16,7 +16,7 @@ This document discloses, honestly and completely, every external data source, AI
 
 | Component | Provider / origin | Identifier |
 |---|---|---|
-| URL classifier (the only ML model in the product) | Trained locally with scikit-learn from the project's own research notebook (`notebooks/threatlens_phishing_url_detection.ipynb` in the Phishing-url-detection-ML project) | `threatlens-phishing-url-classifier` v3.0.0 |
+| URL classifier (the only ML model in the product) | Trained locally with scikit-learn from the project's own research notebooks (`notebooks/threatlens_phishing_url_detection.ipynb` and `notebooks/v5_weighted_signin.ipynb` in the Phishing-url-detection-ML project) | `threatlens-phishing-url-classifier` v5.0.0 |
 | External hosted AI APIs | **None used.** No OpenAI/Hugging Face/other inference APIs are called | — |
 
 ## 3. Training dataset sources
@@ -32,6 +32,7 @@ This document discloses, honestly and completely, every external data source, AI
 | **Labels** | Binary: 1 = phishing, 0 = legitimate; mapped verbatim, no relabelling heuristics |
 | **Preprocessing** | Schema validation → label normalisation → invalid/oversized URL removal → label-conflict detection → exact + normalised de-duplication (227 removed) → class-distribution report → leakage-aware split. Full report: `data/processed/phishing_clean.report.json` |
 | **Class balance** | 5,488 phishing / 5,715 legitimate (approx. balanced; no resampling applied — documented) |
+| **Added in v5** | 1,125 genuine sign-in and account URLs of long-established domains, from the [Common Crawl](https://commoncrawl.org) index `CC-MAIN-2020-40` (Common Crawl terms of use), added to the legitimate class at sample weight 0.15. Labels are inferred from the domain, not checked by hand |
 
 ### Auxiliary (evaluation-only) sources — never used for training
 
@@ -39,6 +40,8 @@ This document discloses, honestly and completely, every external data source, AI
 |---|---|---|---|---|
 | OpenPhish free feed (300 URLs) | https://openphish.com/feed.txt | 2026-10-29 | OpenPhish Community Terms (non-commercial use with attribution) | Out-of-source recall proxy on fresh phishing |
 | Majestic Million (top 1,000 domains) | https://downloads.majestic.com/majestic_million.csv | 2026-10-29 | Free public download with attribution | Out-of-source false-positive probe on popular legitimate domains |
+| OpenPhish feed history (927 URLs) | https://github.com/openphish/public_feed (daily snapshots 2026-11-27 to 2026-12-13) | 2026-12-13 | OpenPhish Community Terms (non-commercial use with attribution) | Recall on recent phishing, v5 evaluation |
+| Common Crawl sign-in pages (409 URLs, sites ranked above 10,000) | https://commoncrawl.org, index `CC-MAIN-2020-40` | 2026-12-13 | Common Crawl terms of use | False-positive rate on genuine sign-in pages, v5 evaluation |
 
 ## 4. Open-source libraries
 
@@ -91,7 +94,7 @@ This document discloses, honestly and completely, every external data source, AI
 - URL-only analysis; no page content, behaviour or reputation signals.
 - Uncalibrated probabilities; bands are decision aids, not measured risk.
 - Single-user prototype: no accounts, in-process rate limiting, local history only.
-- Model version 3.0.0 is a static snapshot; retraining required to track evolving phishing.
+- Model version 5.0.0 is a static snapshot; retraining required to track evolving phishing (recall on late-2026 OpenPhish URLs is about 71%, against 90% on the 2025 snapshot).
 
 ## 12. Human oversight
 

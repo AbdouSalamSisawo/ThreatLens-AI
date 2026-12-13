@@ -1,6 +1,6 @@
 # Established-site check
 
-ThreatLens's model reads only the text of a link. This page explains why that made it flag genuine sign-in pages, what was added to correct it, how the correction was measured, and why a retrained model did not replace it.
+ThreatLens's model reads only the text of a link. This page explains why that made it flag genuine sign-in pages, what was added to correct it, how the correction was measured, and how the model was then retrained: v4 was rejected, and v5 replaced v3.
 
 ## The problem
 
@@ -54,11 +54,11 @@ The model's probability, risk score, binary prediction and explanation are retur
 
 | Data | Result |
 |---|---|
-| 50 real legitimate links (above) | Flagged: 23 without the check, **4** with it |
+| 50 real legitimate links (above) | With v3: 23 flagged without the check, **4** with it. With v5: 3 without, **1** with it (7 of the 50 links are on domains in v5's added training URLs) |
 | Study dataset, 5,488 phishing URLs | 10 (0.18%) would be vouched for. Most are genuine login pages mislabelled as phishing in the source data, such as Microsoft and Google Workspace sign-in URLs |
 | Fresh OpenPhish feed, 300 URLs | **0** vouched for (176 on shared hosting, 124 unlisted) |
 
-The sign-in URLs collected for the v4 experiment give a larger check of the app as deployed (model v3 plus this list):
+The sign-in URLs collected for the v4 experiment gave a larger check of the app with model v3 plus this list. These URLs are now part of v5's training data, so this table is not repeated for v5:
 
 | Majestic rank of the site | Sign-in URLs | Flagged by the model alone | Flagged by the app |
 |---|---|---|---|
@@ -75,7 +75,7 @@ Of the 50 links above, the four still flagged are `signin.aws.amazon.com` and `a
 - Being listed means a domain is long established, not that every page on it is safe. A compromised account page or user content at a path (a social-media profile, a shared note) on a listed domain inherits the domain's standing.
 - The shared-hosting list is necessarily incomplete. New free-hosting platforms appear constantly.
 - The list is a snapshot. Rankings change, and the list should be rebuilt periodically.
-- This is a correction layer, not a fix to the model. The model itself still flags about 84% of genuine sign-in pages on sites that are not listed.
+- This is a correction layer, not a fix to the model. With v3 the model flagged about 84% of genuine sign-in pages of unlisted sites; with v5 it flags about 23% (below).
 
 ## Retraining the model (v4): tried and rejected
 
@@ -90,4 +90,18 @@ On 13 December 2026 the model was retrained in the [research repository](https:/
 
 v4 fixed the false alarms but missed more phishing, mostly phishing pages that use sign-in words themselves. From the address alone, a genuine and a fake sign-in page can look nearly the same; knowing who owns the domain is what separates them, and that is what this check adds.
 
-An exploratory follow-up suggests that giving the added URLs a smaller training weight keeps most of the benefit at a lower cost. It needs a new evaluation set before it can be trusted.
+## Retraining with a smaller weight (v5): deployed
+
+An exploratory follow-up suggested that giving the added URLs a smaller training weight keeps most of the benefit at a lower cost. Because v4's evaluation data had shaped that idea, v5 was tested on new data, under a second rule committed before training ([`docs/v5_protocol.md`](https://github.com/AbdouSalamSisawo/Research_04_Phishing-url-detection-ML/blob/main/docs/v5_protocol.md)). v5 keeps v3's exact configuration and adds all 1,125 sign-in URLs at weight 0.15, a value chosen on training data alone. It met all five conditions, so **v5.0.0 replaced v3 on 13 December 2026**.
+
+| Condition | v3 configuration | v5 | Limit | Met |
+|---|---|---|---|---|
+| Sign-in pages wrongly flagged (397 URLs of sites ranked above 10,000, never trained on) | 83.6% | 19.4% | at least 10 points lower | Yes |
+| Test PR-AUC | 0.945 | 0.939 | at most 0.010 lower | Yes |
+| Test recall | 86.1% | 84.5% | at most 2 points lower | Yes |
+| OpenPhish recall, 2025 snapshot (300) | 90.7% | 90.0% | at most 3 points lower | Yes |
+| OpenPhish recall, Nov.–Dec. 2026 (927) | 69.6% | 69.5% | at most 3 points lower | Yes |
+
+For the app as deployed (refit model plus this list), the 409 sign-in URLs of sites ranked above 10,000 are flagged **81.7%** of the time with v3 and **23.0%** with v5. The list covers none of these sites, so the gain is the model's.
+
+v5 still gives something up: recall on phishing URLs with sign-in words fell from 95.8% to 89.6% on the test set. The established-site check stays on, because it still corrects the top 10,000 sites, and about one in five sign-in pages of smaller sites is still flagged.
