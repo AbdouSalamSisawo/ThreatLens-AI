@@ -1,4 +1,4 @@
--- ThreatLens AI - initial Supabase schema (0001_init.sql)
+-- ThreatLens AI - initial Supabase schema (20261213115857_init.sql)
 -- ============================================================
 -- Apply ONCE via the Supabase Dashboard -> SQL Editor -> New query,
 -- paste this file, Run. It is idempotent: re-running is safe.

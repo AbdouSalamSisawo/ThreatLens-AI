@@ -6,7 +6,7 @@ The backend holds NO privileged key. Every request to Supabase's Data API
 * ``apikey``: the project's publishable (anon) key - public by design
 * ``Authorization: Bearer <the caller's own verified access token>``
 
-Row Level Security policies (see ``supabase/migrations/0001_init.sql``)
+Row Level Security policies (see ``supabase/migrations/20261213115857_init.sql``)
 therefore apply to every single query: users can only select, insert or
 delete rows where ``user_id = auth.uid()``. Even though the backend also
 filters by the verified user id (defence in depth), the database is the

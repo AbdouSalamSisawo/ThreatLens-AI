@@ -1,5 +1,5 @@
--- ThreatLens AI - harden database functions (0002_harden_functions.sql)
--- Apply after 0001_init.sql. Idempotent: re-running is safe.
+-- ThreatLens AI - harden database functions (20261213115912_harden_functions.sql)
+-- Apply after 20261213115857_init.sql. Idempotent: re-running is safe.
 --
 -- Fixes two Supabase security-advisor warnings:
 --   * touch_updated_at had a role-mutable search_path (lint 0011).

@@ -1,0 +1,6 @@
+# Supabase CLI configuration for ThreatLens AI.
+# Kept minimal on purpose: the Supabase GitHub integration deploys only new
+# files in supabase/migrations/ (plus Edge Functions and storage buckets
+# declared here, of which there are none). Auth and API settings are managed
+# in the Supabase dashboard, not in this file.
+project_id = "threatlens-ai"
