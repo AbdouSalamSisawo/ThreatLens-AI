@@ -164,7 +164,7 @@ Frontend variables are **compiled into the browser bundle at build time**; backe
 ### Supabase setup
 
 1. Create a project.
-2. **SQL Editor** → run [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql) (idempotent). It creates `profiles` and `scans`, enables RLS with owner-only policies (`user_id = auth.uid()`), and adds the signup trigger.
+2. **SQL Editor** → run [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql) (idempotent). It creates `profiles` and `scans`, enables RLS with owner-only policies (`user_id = auth.uid()`), and adds the signup trigger. Then run [supabase/migrations/0002_harden_functions.sql](supabase/migrations/0002_harden_functions.sql), which closes two Supabase security-advisor warnings on those functions.
 3. **Authentication → Providers → Email**: keep *Confirm email* on for production; configure custom SMTP for real use.
 4. **Authentication → URL Configuration**: set the *Site URL* and add every environment origin to *Redirect URLs*.
 5. *(Optional)* **Google** provider — the frontend detects it automatically and enables the button.
