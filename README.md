@@ -124,7 +124,7 @@ The image builds the frontend and serves it from the API container. `backend/art
 
 ### Hosted on Vercel
 
-Live at **https://threatlens-ai-tawny.vercel.app**. [vercel.json](vercel.json) defines one Vercel project with two services that always deploy together: the Vite site (`frontend/`) and the FastAPI API (`backend/`, entrypoint `app.main:app`), which receives every `/api/*` request. Every push to `main` deploys to production; other branches get preview deployments.
+Live at **https://threatlens-sisawo.vercel.app**. [vercel.json](vercel.json) defines one Vercel project with two services that always deploy together: the Vite site (`frontend/`) and the FastAPI API (`backend/`, entrypoint `app.main:app`), which receives every `/api/*` request. Every push to `main` deploys to production; other branches get preview deployments.
 
 Environment variables are set in the Vercel project (Production and Preview): `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the site build, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `HISTORY_MODE=supabase` and `ENVIRONMENT=production` for the API. Functions have a read-only filesystem, so history must use Supabase, and the per-minute scan limit applies per function instance rather than globally.
 
