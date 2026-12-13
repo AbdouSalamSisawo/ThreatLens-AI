@@ -19,7 +19,7 @@ ThreatLens AI analyses a submitted URL with a trained machine-learning model, ex
 .
 ├── backend/                 FastAPI service (Python 3.12)
 │   ├── app/                 API routes, auth, services, ML loading
-│   ├── artifacts/           ← trained model artefacts go here (not committed)
+│   ├── artifacts/           ← deployed model artefacts (v5.0.0, committed)
 │   ├── tests/               pytest suite (trains its own tiny fixture model)
 │   ├── scripts/             validate_model.py (deployment gate for artefacts)
 │   ├── requirements.txt     runtime dependencies

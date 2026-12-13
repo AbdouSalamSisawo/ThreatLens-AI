@@ -113,5 +113,10 @@ def get_settings() -> Settings:
     return Settings()
 
 
-# Ensure data directory exists (DB lives here)
-(BACKEND_DIR / "data").mkdir(parents=True, exist_ok=True)
+# Ensure data directory exists (DB lives here). Serverless hosts such as Vercel
+# have a read-only filesystem; there the SQLite history mode is unavailable
+# anyway (use HISTORY_MODE=supabase), so a failure here is not fatal.
+try:
+    (BACKEND_DIR / "data").mkdir(parents=True, exist_ok=True)
+except OSError:
+    pass

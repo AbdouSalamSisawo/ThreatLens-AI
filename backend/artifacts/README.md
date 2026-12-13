@@ -5,7 +5,9 @@ This directory holds the trained model artefacts exported by the separate
 (`notebooks/threatlens_phishing_url_detection.ipynb`, section 19). Run that
 notebook with the environment variable `THREATLENS_BACKEND` pointing at this
 `backend/` folder and it copies the artefacts here and validates them. The
-artefacts are git-ignored, so only this README is committed.
+deployed model (v5.0.0, from `notebooks/v5_weighted_signin.ipynb`) is
+committed, so hosted builds ship exactly this model. Replacing it means
+committing a new, validated set.
 
 Expected files:
 

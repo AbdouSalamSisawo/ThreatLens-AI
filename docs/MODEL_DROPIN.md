@@ -6,11 +6,12 @@ and everything around it is already built and verified: authentication
 (Supabase), per-user scan history with Row Level Security, the inference and
 explanation pipeline, rate limiting, tests, and deployment configuration.
 
-> **Current state:** the repository ships **without** model artefacts
-> (`backend/artifacts/` contains only a README and is git-ignored otherwise).
-> Until you drop a model in, the API runs but `POST /api/scan` returns an
-> honest `503 model_unavailable`. Follow section 2 to supply your model, or
-> section 4 to train one with the included pipeline.
+> **Current state:** the repository ships the deployed model, v5.0.0, in
+> `backend/artifacts/` (four files, about 0.6 MB), so local runs and hosted
+> builds serve it without extra steps. To replace it, follow section 2 or
+> section 4 and commit the new, validated set. If the artefacts are missing,
+> the API still runs but `POST /api/scan` returns an honest
+> `503 model_unavailable`.
 
 ---
 

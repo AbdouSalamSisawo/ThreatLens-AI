@@ -1,0 +1,91 @@
+{
+  "model_id": "threatlens-phishing-url-classifier",
+  "model_version": "5.0.0",
+  "trained_at": "2026-12-13T10:12:16.249559+00:00",
+  "selected_model": "hist_gradient_boosting",
+  "selection_reason": "v3's configuration (hist_gradient_boosting, same hyperparameters) with 1125 genuine sign-in URLs added to the legitimate class at sample weight 0.15, chosen by a rule fixed before training and accepted by the v5 deployment rule (docs/v5_protocol.md).",
+  "sklearn_pipeline": true,
+  "sklearn_version": "1.6.1",
+  "python_version": "3.12.6",
+  "feature_schema_version": "2.0.0",
+  "classification_bands": {
+    "high_risk": {
+      "min_probability": 0.8,
+      "description": "Strong phishing indicators"
+    },
+    "suspicious": {
+      "min_probability": 0.5,
+      "description": "Meaningful phishing indicators"
+    },
+    "likely_benign": {
+      "min_probability": 0.0,
+      "description": "No dominant phishing signals"
+    }
+  },
+  "uncertain_band": {
+    "lower": 0.35,
+    "upper": 0.65
+  },
+  "positive_class": 1,
+  "positive_class_label": "phishing",
+  "probability_meaning": "Estimated model probability for the phishing class from predict_proba. NOT a calibrated probability and NOT the probability of criminal activity.",
+  "dataset": {
+    "source": "pirocheto/phishing-url (Hannousse & Yahiouche corpus, CC-BY-4.0)",
+    "retrieved": "2026-10-29",
+    "prepared_records": 12328,
+    "class_distribution": {
+      "phishing": 5488,
+      "legitimate": 6840
+    },
+    "sha256": {
+      "train.parquet": "79a776a41e7f5c8a51d24ec6802284887fbdee296c5e09e8d881fc6c4852cc43",
+      "test.parquet": "8131f6e48b58136dac0222b419104d19d7d47938483d0a458403113750222a07",
+      "openphish_feed.txt": "17c6d6a6d7b2d4761595702614501b3bd91fe95a632435eec7a7a1dd94f22956",
+      "majestic_million.csv": "4ade3e01ea61e3792dce4b254dd871efe267e79e377289dfcea42b24b8471711"
+    },
+    "signin_augmentation": {
+      "urls": 1125,
+      "source": "Common Crawl CC-MAIN-2020-40",
+      "sample_weight": 0.15,
+      "file": "data/augmentation/legit_signin_urls.csv"
+    }
+  },
+  "training_config": {
+    "random_seed": 42,
+    "split": "80/20 domain-disjoint stratified hold-out (StratifiedGroupKFold by registrable domain)",
+    "model_selection": "5-fold grouped CV on the development set; 3x5 repeated grouped CV with Nadeau-Bengio corrected t-tests",
+    "selection_rule": "exact-explanation models only; highest PR-AUC; prefer logistic regression if within 0.01 and not significantly worse",
+    "hyperparameters": {
+      "l2_regularization": 0.8431013932082461,
+      "learning_rate": 0.034345084207755734,
+      "max_depth": 10,
+      "max_features": 1.0,
+      "max_iter": 200,
+      "max_leaf_nodes": 63,
+      "min_samples_leaf": 5
+    },
+    "decision_threshold": 0.5,
+    "candidates": [
+      "majority_baseline",
+      "red_flag_rule",
+      "logistic_regression",
+      "gaussian_naive_bayes",
+      "k_nearest_neighbours",
+      "decision_tree",
+      "mlp",
+      "random_forest",
+      "extra_trees",
+      "hist_gradient_boosting"
+    ],
+    "deployed_fit": "refit on all 12328 records (corpus + sign-in augmentation) after evaluation",
+    "class_imbalance_handling": "None required - corpus is approximately balanced",
+    "signin_sample_weight": 0.15,
+    "weight_selection": "largest weight within 1.0 point of recall and 0.005 PR-AUC of weight 0 in 3x5 repeated grouped CV"
+  },
+  "training_notebook": "Research_04_Phishing-url-detection-ML: notebooks/v5_weighted_signin.ipynb",
+  "artifacts": {
+    "model": "phishing_model.joblib",
+    "metrics": "metrics.json",
+    "feature_schema": "feature_schema.json"
+  }
+}

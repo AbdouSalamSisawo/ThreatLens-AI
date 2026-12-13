@@ -12,6 +12,11 @@ frontend/dist/
 # --- Model artefacts (exported by the Phishing-url-detection-ML notebook; see docs/MODEL_DROPIN.md) ---
 backend/artifacts/*
 !backend/artifacts/README.md
+# The deployed model is committed so hosted builds (Vercel, Docker) ship it.
+!backend/artifacts/phishing_model.joblib
+!backend/artifacts/model_metadata.json
+!backend/artifacts/metrics.json
+!backend/artifacts/feature_schema.json
 
 # --- Runtime data ---
 backend/data/

@@ -1,0 +1,339 @@
+{
+  "model_id": "threatlens-phishing-url-classifier",
+  "model_version": "5.0.0",
+  "selected_model": "hist_gradient_boosting",
+  "trained_at": "2026-12-13T10:12:16.249559+00:00",
+  "dataset": {
+    "source": "pirocheto/phishing-url (Hannousse & Yahiouche corpus, CC-BY-4.0)",
+    "retrieved": "2026-10-29",
+    "prepared_records": 12328,
+    "class_distribution": {
+      "phishing": 5488,
+      "legitimate": 6840
+    },
+    "sha256": {
+      "train.parquet": "79a776a41e7f5c8a51d24ec6802284887fbdee296c5e09e8d881fc6c4852cc43",
+      "test.parquet": "8131f6e48b58136dac0222b419104d19d7d47938483d0a458403113750222a07",
+      "openphish_feed.txt": "17c6d6a6d7b2d4761595702614501b3bd91fe95a632435eec7a7a1dd94f22956",
+      "majestic_million.csv": "4ade3e01ea61e3792dce4b254dd871efe267e79e377289dfcea42b24b8471711"
+    },
+    "signin_augmentation": {
+      "urls": 1125,
+      "source": "Common Crawl CC-MAIN-2020-40",
+      "sample_weight": 0.15,
+      "file": "data/augmentation/legit_signin_urls.csv"
+    }
+  },
+  "split_sizes": {
+    "train": 10218,
+    "validation": 10218,
+    "test": 2110,
+    "cv_folds": 5,
+    "scheme": "domain-grouped cross-validation on the development set"
+  },
+  "validation_comparison": {
+    "logistic_regression": {
+      "pr_auc": 0.901327228689014,
+      "roc_auc": 0.900389944605222,
+      "f1": 0.7958573413120824,
+      "accuracy": 0.8093653644838847,
+      "precision": 0.8321760182318771,
+      "recall": 0.7643389842449786
+    },
+    "random_forest": {
+      "pr_auc": 0.9251047386909504,
+      "roc_auc": 0.925195635308233,
+      "f1": 0.8430616987874798,
+      "accuracy": 0.8450595631530969,
+      "precision": 0.8373592995082757,
+      "recall": 0.850080620715696
+    },
+    "extra_trees": {
+      "pr_auc": 0.9203732789527584,
+      "roc_auc": 0.920651634762108,
+      "f1": 0.838481185111081,
+      "accuracy": 0.8398440260443233,
+      "precision": 0.831058380104942,
+      "recall": 0.8474265455127781
+    },
+    "hist_gradient_boosting": {
+      "pr_auc": 0.9318259994355107,
+      "roc_auc": 0.9311319283325457,
+      "f1": 0.8481665636924175,
+      "accuracy": 0.8497825777938365,
+      "precision": 0.8425013545622041,
+      "recall": 0.8549441182131926
+    }
+  },
+  "majority_baseline_validation_accuracy": 0.44805656344954625,
+  "test_metrics": {
+    "accuracy": 0.8791469194312796,
+    "precision": 0.879424778761062,
+    "recall": 0.844845908607864,
+    "f1": 0.8617886178861789,
+    "roc_auc": 0.9453364411301884,
+    "pr_auc": 0.9387533825139236,
+    "specificity": 0.9067579127459366,
+    "mcc": 0.7549760549947675,
+    "brier": 0.08929801469708498,
+    "confusion_matrix": {
+      "tn": 1060,
+      "fp": 109,
+      "fn": 146,
+      "tp": 795
+    }
+  },
+  "test_metrics_ci95": {
+    "accuracy": [
+      0.8509741969457609,
+      0.9058190953663636
+    ],
+    "precision": [
+      0.8385874613003097,
+      0.9140149170989789
+    ],
+    "recall": [
+      0.8059694103738732,
+      0.8786928743991745
+    ],
+    "specificity": [
+      0.869068300248774,
+      0.9387891962491139
+    ],
+    "f1": [
+      0.8289038025141736,
+      0.8902615253605946
+    ],
+    "mcc": [
+      0.6996721791012438,
+      0.8026036741238715
+    ],
+    "roc_auc": [
+      0.9264274379438414,
+      0.9607341722258936
+    ],
+    "pr_auc": [
+      0.9136932191244501,
+      0.958209375365359
+    ],
+    "brier": [
+      0.07251042569492369,
+      0.1061424193266329
+    ]
+  },
+  "domain_grouped_evaluation": {
+    "description": "The held-out test set is domain-disjoint: no registrable domain appears in both the training data and the test set, so these are strict, leakage-free test metrics. See random_split_comparison for how much a random split would have inflated them.",
+    "n_train": 10218,
+    "n_holdout": 2110,
+    "n_unique_domains_holdout": 1288,
+    "metrics": {
+      "accuracy": 0.8791469194312796,
+      "precision": 0.879424778761062,
+      "recall": 0.844845908607864,
+      "f1": 0.8617886178861789,
+      "roc_auc": 0.9453364411301884,
+      "pr_auc": 0.9387533825139236,
+      "specificity": 0.9067579127459366,
+      "mcc": 0.7549760549947675,
+      "brier": 0.08929801469708498,
+      "confusion_matrix": {
+        "tn": 1060,
+        "fp": 109,
+        "fn": 146,
+        "tp": 795
+      }
+    }
+  },
+  "random_split_comparison": [
+    {
+      "model": "hist_gradient_boosting",
+      "protocol": "random 5-fold",
+      "pr_auc": 0.962387296192691,
+      "f1": 0.8914640211731515,
+      "accuracy": 0.894850871740932,
+      "pr_auc_inflation_vs_grouped": 0.03163399409907652,
+      "f1_inflation_vs_grouped": 0.04273926559522678,
+      "accuracy_inflation_vs_grouped": 0.038639261347365506
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "protocol": "official train/test",
+      "pr_auc": 0.961607257073068,
+      "f1": 0.8977272727272727,
+      "accuracy": 0.9010717230008244,
+      "pr_auc_inflation_vs_grouped": 0.030853954979453535,
+      "f1_inflation_vs_grouped": 0.049002517149348,
+      "accuracy_inflation_vs_grouped": 0.04486011260725786
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "protocol": "domain-grouped 5-fold",
+      "pr_auc": 0.9307533020936145,
+      "f1": 0.8487247555779247,
+      "accuracy": 0.8562116103935665,
+      "pr_auc_inflation_vs_grouped": 0.0,
+      "f1_inflation_vs_grouped": 0.0,
+      "accuracy_inflation_vs_grouped": 0.0
+    },
+    {
+      "model": "logistic_regression",
+      "protocol": "random 5-fold",
+      "pr_auc": 0.9213546156652758,
+      "f1": 0.8187111082824666,
+      "accuracy": 0.830134825014343,
+      "pr_auc_inflation_vs_grouped": 0.023675901697028823,
+      "f1_inflation_vs_grouped": 0.021622585040045883,
+      "accuracy_inflation_vs_grouped": 0.014166354093556932
+    },
+    {
+      "model": "logistic_regression",
+      "protocol": "official train/test",
+      "pr_auc": 0.9219766026442695,
+      "f1": 0.8205278592375367,
+      "accuracy": 0.8318219291014015,
+      "pr_auc_inflation_vs_grouped": 0.02429788867602256,
+      "f1_inflation_vs_grouped": 0.02343933599511594,
+      "accuracy_inflation_vs_grouped": 0.015853458180615454
+    },
+    {
+      "model": "logistic_regression",
+      "protocol": "domain-grouped 5-fold",
+      "pr_auc": 0.8976787139682469,
+      "f1": 0.7970885232424207,
+      "accuracy": 0.8159684709207861,
+      "pr_auc_inflation_vs_grouped": 0.0,
+      "f1_inflation_vs_grouped": 0.0,
+      "accuracy_inflation_vs_grouped": 0.0
+    }
+  ],
+  "calibration": {
+    "brier": 0.08929801469708498,
+    "ece": 0.02712575555490825
+  },
+  "robustness_meaning_preserving_edits": [
+    {
+      "feature set": "schema 1: 33 features, raw URL",
+      "n_features": 33,
+      "cv_pr_auc": 0.917420058586073,
+      "cv_pr_auc_std": 0.017816603566555084,
+      "flip rate: toggle www.": 0.24205432750467393,
+      "edited URLs: toggle www.": 9093,
+      "flip rate: upper-case host": 0.0,
+      "edited URLs: upper-case host": 9093,
+      "flip rate: toggle trailing slash (home pages)": 0.11392884178652536,
+      "edited URLs: toggle trailing slash (home pages)": 2642
+    },
+    {
+      "feature set": "57 features, raw URL",
+      "n_features": 57,
+      "cv_pr_auc": 0.9461698293592875,
+      "cv_pr_auc_std": 0.01459383681087104,
+      "flip rate: toggle www.": 0.2654789398438359,
+      "edited URLs: toggle www.": 9093,
+      "flip rate: upper-case host": 0.0,
+      "edited URLs: upper-case host": 9093,
+      "flip rate: toggle trailing slash (home pages)": 0.18811506434519304,
+      "edited URLs: toggle trailing slash (home pages)": 2642
+    },
+    {
+      "feature set": "57 features, canonical URL (deployed)",
+      "n_features": 57,
+      "cv_pr_auc": 0.9401148713997098,
+      "cv_pr_auc_std": 0.013262495886962836,
+      "flip rate: toggle www.": 0.0,
+      "edited URLs: toggle www.": 9093,
+      "flip rate: upper-case host": 0.0,
+      "edited URLs: upper-case host": 9093,
+      "flip rate: toggle trailing slash (home pages)": 0.0,
+      "edited URLs: toggle trailing slash (home pages)": 2642
+    }
+  ],
+  "feature_canonicalisation": "lower-case scheme/host, drop one leading www., empty path written as /",
+  "explainability": {
+    "method": "tree_path_log_odds",
+    "urls_checked": 500,
+    "max_abs_error": 0.0,
+    "all_exact_within_1e-6": true,
+    "mean_explanation_ms": 21.461478400095075,
+    "explainability_cost_pr_auc": 0.0,
+    "best_overall_model": "hist_gradient_boosting"
+  },
+  "out_of_source_checks": {
+    "openphish_feed_300": {
+      "description": "Recall on phishing URLs from the OpenPhish community feed (snapshot 2026-10-29). Different source and later collection time than the training data; indicative only, not a benchmark.",
+      "n": 300,
+      "flagged_as_phishing": 270,
+      "recall_proxy": 0.9
+    },
+    "openphish_fresh_927": {
+      "description": "Recall on a fresh OpenPhish set: daily snapshots 2026-11-27 to 2026-12-13, none in the training corpus, at most three URLs per domain. Indicative only, not a benchmark.",
+      "n": 927,
+      "flagged_as_phishing": 659,
+      "recall_proxy": 0.7109
+    },
+    "majestic_top_1000": {
+      "description": "False-positive rate on https://<domain> URLs built from the 1,000 most-linked domains in the Majestic Million (snapshot 2026-10-29). Constructed URLs; indicative only.",
+      "n": 1000,
+      "flagged_as_phishing": 13,
+      "false_positive_rate": 0.013
+    },
+    "signin_pages_rank_above_10000_397": {
+      "description": "False-positive rate on genuine sign-in and account pages of sites ranked above 10,000 in the Majestic Million (Common Crawl, 2020), never used in training. Labels inferred from the domain.",
+      "n": 397,
+      "flagged_as_phishing": 91,
+      "false_positive_rate": 0.2292
+    }
+  },
+  "evaluation_notes": [
+    "Test metrics come from a single evaluation of the development-set model on a domain-disjoint hold-out.",
+    "The deployed model uses the same configuration refit on all cleaned data.",
+    "95% confidence intervals come from a cluster bootstrap that resamples domains.",
+    "The corpus is a public research snapshot; it may not reflect current campaigns or real traffic mix.",
+    "Probabilities are not calibrated; the risk bands are decision aids, not measured risk levels.",
+    "v5 adds 1125 genuine sign-in URLs to the legitimate class at weight 0.15; see signin_comparison_with_v3.",
+    "Model comparison, leakage study and robustness study were measured for v3's configuration, which v5 shares (same features and hyperparameters).",
+    "The corpus test set was also used to report v3 and v4; the v5 sign-in pool and fresh OpenPhish set are new."
+  ],
+  "signin_comparison_with_v3": [
+    {
+      "condition": "1. sign-in FPR, v5 pool",
+      "reference (v3)": 0.836272040302267,
+      "v5": 0.19395465994962216,
+      "change": -0.6423173803526449,
+      "limit": "<= -0.10, disjoint 95% CIs",
+      "met": true
+    },
+    {
+      "condition": "2. corpus test PR-AUC",
+      "reference (v3)": 0.9450931307831901,
+      "v5": 0.9387533825139236,
+      "change": -0.006339748269266532,
+      "limit": ">= -0.01",
+      "met": true
+    },
+    {
+      "condition": "3. corpus test recall",
+      "reference (v3)": 0.8607863974495218,
+      "v5": 0.844845908607864,
+      "change": -0.015940488841657774,
+      "limit": ">= -0.02",
+      "met": true
+    },
+    {
+      "condition": "4. OpenPhish recall, original",
+      "reference (v3)": 0.9066666666666666,
+      "v5": 0.9,
+      "change": -0.006666666666666599,
+      "limit": ">= -0.03",
+      "met": true
+    },
+    {
+      "condition": "5. OpenPhish recall, fresh",
+      "reference (v3)": 0.6957928802588996,
+      "v5": 0.6947141316073355,
+      "change": -0.0010787486515640987,
+      "limit": ">= -0.03",
+      "met": true
+    }
+  ]
+}
