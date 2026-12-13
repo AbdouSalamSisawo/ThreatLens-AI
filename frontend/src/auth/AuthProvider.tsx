@@ -143,6 +143,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(s?.user ?? null);
       setAccessToken(s?.access_token ?? null);
 
+      // A password-reset link must always end on the set-new-password page.
+      // Supabase falls back to the bare Site URL when the requested redirect
+      // is not on the project's allow-list; the client still exchanges the
+      // code there, so route on the event rather than on the URL.
+      if (event === "PASSWORD_RECOVERY" && !window.location.hash.startsWith("#/auth/reset-password")) {
+        window.location.hash = "#/auth/reset-password";
+      }
+
       const newUserId = s?.user?.id ?? null;
       if (event === "SIGNED_OUT" || (newUserId === null && event === "INITIAL_SESSION")) {
         // Full personal-state reset on logout / account switch.
