@@ -57,9 +57,9 @@ export function AboutPage() {
             items={[
               "URL-only by design: page content and behaviour are out of scope.",
               "No live threat-intelligence service is connected. An offline list of established sites corrects the model on genuine sign-in pages, and the result always shows the model’s own score.",
-              "Genuine sign-in pages of smaller sites outside that list are still often flagged. Retraining the model with real sign-in pages removed most of these false alarms but missed more phishing, so that version was not adopted.",
+              "The model was retrained with real sign-in pages, which cut false alarms on smaller sites’ login pages from about 84% to about 20%. About one in five is still flagged, and the model now misses slightly more phishing that imitates sign-in pages.",
               "Rate limiting is per server process, which suits a single-instance deployment.",
-              "Next: brand-similarity signals for look-alike domains, a better balance between sign-in false alarms and missed phishing, and optional live reputation lookups with a clear data-flow disclosure.",
+              "Next: brand-similarity signals for look-alike domains, recent phishing data to keep up with new campaigns, and optional live reputation lookups with a clear data-flow disclosure.",
             ]}
           />
         </ArticleSection>

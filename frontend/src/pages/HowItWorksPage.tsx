@@ -35,7 +35,7 @@ const STEPS = [
   },
   {
     title: "The domain is checked against a list of established sites",
-    body: "The model was trained with very few genuine sign-in pages, so it tends to flag the real login pages of large services. If the link’s real domain is one of about 9,700 long-established sites, and the link is not on a shared-hosting platform or carrying another site’s address, a suspicious or high-risk verdict is lowered to likely benign. The result says so and still shows the model’s own score. The list is bundled with ThreatLens; nothing is looked up online.",
+    body: "The model learned from few genuine sign-in pages, so it can still flag real login pages. If the link’s real domain is one of about 9,700 long-established sites, and the link is not on a shared-hosting platform or carrying another site’s address, a suspicious or high-risk verdict is lowered to likely benign. The result says so and still shows the model’s own score. The list is bundled with ThreatLens; nothing is looked up online.",
   },
 ];
 
