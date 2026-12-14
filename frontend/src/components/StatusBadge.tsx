@@ -28,7 +28,7 @@ export const CLASSIFICATION_META: Record<
     border: "border-ok-line",
     bg: "bg-ok-soft",
     dot: "bg-ok",
-    fill: "#067647",
+    fill: "#4ade80",
     icon: ShieldCheck,
   },
   suspicious: {
@@ -40,7 +40,7 @@ export const CLASSIFICATION_META: Record<
     border: "border-warn-line",
     bg: "bg-warn-soft",
     dot: "bg-warn",
-    fill: "#a54907",
+    fill: "#e8b64c",
     icon: ShieldQuestion,
   },
   high_risk: {
@@ -52,7 +52,7 @@ export const CLASSIFICATION_META: Record<
     border: "border-danger-line",
     bg: "bg-danger-soft",
     dot: "bg-danger",
-    fill: "#b42318",
+    fill: "#f0716c",
     icon: ShieldAlert,
   },
 };

@@ -129,7 +129,7 @@ export function SettingsPage() {
       <section aria-labelledby="profile-heading" className="panel mt-6 p-5 sm:p-6">
         <div className="flex items-center gap-4">
           <span
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-lg font-bold text-white"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-lg font-bold text-on-accent"
             aria-hidden
           >
             {(displayNameFallback(displayName, email).slice(0, 2)).toUpperCase()}

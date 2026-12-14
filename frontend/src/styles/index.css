@@ -8,47 +8,48 @@
 @import "@fontsource-variable/atkinson-hyperlegible-mono";
 
 /* ==========================================================================
-   ThreatLens AI design tokens
-   --------------------------------------------------------------------------
-   Paper and ink, one ultramarine brand colour, and status colours reserved
-   for verdicts. Legacy token names (bg, surface, accent, text-dim, ...) are
-   kept so every page shares one palette.
+   ThreatLens AI design tokens: the security-ops palette of the original
+   prototype. Deep navy surfaces, one teal signal colour for actions and the
+   brand, a blue for links and data, and status colours reserved for verdicts.
+   Contrast (WCAG): text 16.6:1, dim 8.7:1, faint 6.3:1 on the page; teal
+   10.8:1; every verdict colour >= 6:1 on its own soft fill.
    ========================================================================== */
 @theme {
   /* Surfaces */
-  --color-bg: #f3f5f8;            /* paper: page background */
-  --color-bg-deep: #ffffff;       /* inputs and inset wells */
-  --color-surface: #ffffff;       /* cards, panels */
-  --color-surface-2: #f7f8fb;     /* subtle fills: table headers, hovers */
-  --color-border: #e1e5ec;        /* hairlines and card borders */
-  --color-border-strong: #c3cad6; /* dividers and secondary-button borders */
-  --color-control: #828c9e;       /* form-control boundary (3.4:1 on white, WCAG 1.4.11) */
+  --color-bg: #0b1016;            /* page background */
+  --color-bg-deep: #070b10;       /* inputs, wells, code */
+  --color-surface: #121a23;       /* cards, panels, sidebar */
+  --color-surface-2: #16212c;     /* hovers, table headers */
+  --color-border: #1f2b38;        /* hairlines and card borders */
+  --color-border-strong: #2b3b4c; /* dividers, secondary-button borders */
+  --color-control: #5a6f86;       /* form-control boundary (>= 3:1, WCAG 1.4.11) */
 
   /* Ink */
-  --color-text: #121a2b;          /* primary text   (15.9:1 on paper) */
-  --color-text-dim: #465163;      /* secondary text  (7.4:1) */
-  --color-text-faint: #5b6577;    /* captions, metadata (5.4:1) */
+  --color-text: #eaf0f6;
+  --color-text-dim: #a3b1c0;
+  --color-text-faint: #8796aa;
 
-  /* Brand: ultramarine, used for actions, links and the active state */
-  --color-accent: #2b2fa0;        /* primary actions (10.4:1 on white) */
-  --color-accent-strong: #1f2278; /* pressed / hover */
-  --color-accent-dim: #5156c4;
-  --color-accent-soft: #e0e3ff;   /* evidence highlight, selected rows */
-  --color-info: #2b2fa0;          /* links share the brand colour */
+  /* Brand: teal signal, used for actions, the active state and the mark */
+  --color-accent: #38d9c3;
+  --color-accent-strong: #6ee7d6;   /* hover / active text on dark */
+  --color-accent-dim: #1f8b7e;
+  --color-accent-soft: #0f2b2a;     /* selected rows, highlights */
+  --color-on-accent: #04201c;       /* text on teal (9.7:1) */
+  --color-info: #66b9ff;            /* links and data */
 
   /* Verdicts: reserved meaning, always paired with an icon and a label */
-  --color-danger: #b42318;        /* high risk */
-  --color-danger-soft: #fef3f2;
-  --color-danger-line: #fda29b;
-  --color-warn: #a54907;          /* suspicious (5.7:1 on its soft fill) */
-  --color-warn-soft: #fffaeb;
-  --color-warn-line: #fdc66e;
-  --color-ok: #067647;            /* likely benign */
-  --color-ok-soft: #ecfdf3;
-  --color-ok-line: #75e0a7;
-  --color-neutral: #465163;       /* uncertain / not available */
-  --color-neutral-soft: #f2f4f7;
-  --color-neutral-line: #d0d5dd;
+  --color-danger: #f0716c;          /* high risk */
+  --color-danger-soft: #2a1517;
+  --color-danger-line: #6e2b2c;
+  --color-warn: #e8b64c;            /* suspicious */
+  --color-warn-soft: #2a2112;
+  --color-warn-line: #6b5322;
+  --color-ok: #4ade80;              /* likely benign */
+  --color-ok-soft: #0f2619;
+  --color-ok-line: #1f6b3d;
+  --color-neutral: #a3b1c0;         /* uncertain / not available */
+  --color-neutral-soft: #18222d;
+  --color-neutral-line: #2b3b4c;
 
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui,
     -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -59,7 +60,8 @@
   --radius-control: 8px;
   --radius-card: 12px;
 
-  --shadow-pop: 0 12px 32px -12px rgb(18 26 43 / 0.28), 0 2px 6px rgb(18 26 43 / 0.08);
+  --shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(56 217 195 / 0.06);
+  --shadow-glow: 0 0 0 1px rgb(56 217 195 / 0.25), 0 8px 28px -10px rgb(56 217 195 / 0.45);
 
   --breakpoint-xs: 26rem;
 }
@@ -67,7 +69,7 @@
 /* ---------- base ---------- */
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -93,7 +95,7 @@ p {
 }
 
 ::selection {
-  background: var(--color-accent-soft);
+  background: rgb(56 217 195 / 0.28);
   color: var(--color-text);
 }
 
@@ -109,7 +111,7 @@ p {
 /* ---------- components ---------- */
 
 @layer components {
-  /* Cards: white sheets on paper. One border, no decorative shadow. */
+  /* Cards: raised navy panels. One border, no decorative shadow. */
   .panel {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -117,7 +119,7 @@ p {
   }
 
   .panel-inset {
-    background-color: var(--color-surface-2);
+    background-color: var(--color-bg-deep);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-control);
   }
@@ -154,10 +156,11 @@ p {
   }
   .btn-primary {
     background-color: var(--color-accent);
-    color: #ffffff;
+    color: var(--color-on-accent);
   }
   .btn-primary:hover:not(:disabled) {
     background-color: var(--color-accent-strong);
+    box-shadow: var(--shadow-glow);
   }
   .btn-secondary {
     background-color: var(--color-surface);
@@ -208,7 +211,7 @@ p {
     transition: border-color 120ms ease, box-shadow 120ms ease;
   }
   .input::placeholder {
-    color: #687284; /* 4.9:1 */
+    color: #74849a; /* 4.9:1 on the input well */
   }
   .input:hover {
     border-color: var(--color-text-dim);
@@ -216,26 +219,26 @@ p {
   .input:focus {
     outline: none;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    box-shadow: 0 0 0 3px rgb(56 217 195 / 0.2);
   }
   .input[aria-invalid="true"] {
     border-color: var(--color-danger);
   }
   .input[aria-invalid="true"]:focus {
-    box-shadow: 0 0 0 3px var(--color-danger-soft);
+    box-shadow: 0 0 0 3px rgb(240 113 108 / 0.2);
   }
 
   /* Inline text links */
   .link {
-    color: var(--color-accent);
+    color: var(--color-accent-strong);
     font-weight: 600;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
-    text-decoration-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
   }
   .link:hover {
-    text-decoration-color: var(--color-accent);
+    text-decoration-color: var(--color-accent-strong);
   }
 
   /* URLs are always inert text, set in the disambiguating mono cut. */
@@ -272,7 +275,7 @@ p {
   position: absolute;
   inset-block: 0;
   width: 33%;
-  background: var(--color-accent);
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
   border-radius: 999px;
   animation: progress-slide 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
@@ -292,22 +295,106 @@ p {
   animation: rise-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Legacy decoration from the previous theme, retired: kept as no-ops so
-   unmigrated markup renders cleanly until each page is redesigned. */
-.grid-bg,
+/* ---------- signature surfaces (from the original prototype) ---------- */
+
+/* Faint engineering grid behind hero and scanner areas */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(102 185 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(102 185 255 / 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* A soft teal glow rising from the top of a section (layers with the grid) */
+.glow-top {
+  background-image: radial-gradient(60% 55% at 70% 0%, rgb(56 217 195 / 0.12), transparent 70%);
+}
+.grid-bg.glow-top {
+  background-image:
+    radial-gradient(60% 55% at 70% 0%, rgb(56 217 195 / 0.12), transparent 70%),
+    linear-gradient(to right, rgb(102 185 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(102 185 255 / 0.05) 1px, transparent 1px);
+  background-size: auto, 36px 36px, 36px 36px;
+}
+
+/* Corner ticks: a restrained technical frame */
+.ticks {
+  position: relative;
+}
 .ticks::before,
 .ticks::after {
-  background-image: none;
-  content: none;
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--color-accent-dim);
+  border-style: solid;
+  pointer-events: none;
 }
-.pulse-dot,
+.ticks::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+  border-top-left-radius: var(--radius-card);
+}
+.ticks::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1px 1px 0;
+  border-bottom-right-radius: var(--radius-card);
+}
+
+/* Small uppercase-free mono label for technical captions */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--color-text-faint);
+}
+
+/* Slow radar sweep and node pulse in the hero illustration */
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .radar-sweep {
-  animation: none;
+  transform-box: view-box;
+  animation: sweep 9s linear infinite;
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+/* Gentle float for decorative badges */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.float-y {
+  animation: float-y 5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scanline-track::after,
-  .rise-in {
+  .rise-in,
+  .radar-sweep,
+  .pulse-dot,
+  .float-y {
     animation: none !important;
   }
   .scanline-track::after {

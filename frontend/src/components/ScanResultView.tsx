@@ -60,7 +60,7 @@ function ScoreScale({
           <div className="bg-danger/25" style={{ width: "20%" }} />
         </div>
         <span
-          className="absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_0_1px_rgb(18_26_43/0.25)]"
+          className="absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-bg shadow-[0_0_0_1px_rgb(234_240_246/0.35)]"
           style={{ left: `${left}%`, backgroundColor: meta.fill }}
           aria-hidden
         />

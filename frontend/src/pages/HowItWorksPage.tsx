@@ -59,7 +59,7 @@ export function HowItWorksPage() {
             {STEPS.map((s, i) => (
               <li key={s.title} className="grid grid-cols-[2.25rem_1fr] gap-x-4">
                 <span
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-[0.9375rem] font-bold text-white"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-[0.9375rem] font-bold text-on-accent"
                   aria-hidden
                 >
                   {i + 1}

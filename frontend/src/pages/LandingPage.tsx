@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CircleHelp, EyeOff, FileSearch, Scale } from "lucide-react";
+import { CircleHelp, EyeOff, FileSearch, Scale, ShieldCheck, Sparkles } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { CLASSIFICATION_META, CLASSIFICATION_ORDER } from "../components/StatusBadge";
 import { api } from "../services/api";
@@ -39,6 +39,73 @@ const STEPS = [
   { title: "A trained model scores it", body: "Gradient-boosted trees estimate how closely it matches known phishing." },
   { title: "You see the evidence", body: "Each signal’s exact contribution to the score, in plain language." },
 ];
+
+/* The hero illustration from the original prototype: a static network of
+   nodes with a slow radar sweep over the core. It stands for local analysis;
+   nothing in it pretends to query the web. CSS stops all motion for people
+   who prefer reduced motion. */
+const NODES = [
+  { cx: 32, cy: 32, r: 3.2, core: true },
+  { cx: 90, cy: 22, r: 2 },
+  { cx: 140, cy: 48, r: 2.6 },
+  { cx: 72, cy: 86, r: 2 },
+  { cx: 130, cy: 98, r: 2.2 },
+  { cx: 42, cy: 120, r: 2.6 },
+  { cx: 168, cy: 84, r: 2 },
+  { cx: 106, cy: 128, r: 2 },
+  { cx: 178, cy: 130, r: 1.8, flagged: true },
+];
+const LINKS: [number, number][] = [
+  [0, 1], [1, 2], [0, 3], [2, 4], [3, 5], [2, 6], [4, 7], [0, 2], [3, 1], [6, 8],
+];
+
+function HeroVisual() {
+  return (
+    <svg viewBox="0 0 200 150" className="h-full w-full" role="img" aria-label="Illustration: a link's parts analysed locally by the ThreatLens model">
+      <defs>
+        <linearGradient id="tl-link" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#38D9C3" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#66B9FF" stopOpacity="0.25" />
+        </linearGradient>
+        <radialGradient id="tl-core" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0%" stopColor="#38D9C3" stopOpacity="0.5" />
+          <stop offset="100%" stopColor="#38D9C3" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="60" fill="url(#tl-core)" />
+      {LINKS.map(([a, b], i) => (
+        <line
+          key={i}
+          x1={NODES[a].cx}
+          y1={NODES[a].cy}
+          x2={NODES[b].cx}
+          y2={NODES[b].cy}
+          stroke={NODES[b].flagged ? "#F0716C" : "url(#tl-link)"}
+          strokeOpacity={NODES[b].flagged ? 0.5 : 1}
+          strokeDasharray={NODES[b].flagged ? "2 2" : undefined}
+          strokeWidth="1"
+        />
+      ))}
+      {NODES.map((n, i) => (
+        <circle
+          key={i}
+          cx={n.cx}
+          cy={n.cy}
+          r={n.r}
+          fill={n.core ? "#38D9C3" : n.flagged ? "#F0716C" : "#66B9FF"}
+          className={n.flagged || i % 3 === 0 ? "pulse-dot" : undefined}
+          style={n.core ? { filter: "drop-shadow(0 0 6px rgb(56 217 195 / 0.85))" } : undefined}
+        />
+      ))}
+      <g className="radar-sweep" style={{ transformOrigin: "32px 32px" }}>
+        <line x1="32" y1="32" x2="94" y2="32" stroke="#38D9C3" strokeOpacity="0.6" strokeWidth="1.5" />
+        <circle cx="32" cy="32" r="14" fill="none" stroke="#38D9C3" strokeOpacity="0.3" strokeWidth="1" />
+        <circle cx="32" cy="32" r="24" fill="none" stroke="#38D9C3" strokeOpacity="0.18" strokeWidth="1" />
+        <circle cx="32" cy="32" r="34" fill="none" stroke="#38D9C3" strokeOpacity="0.1" strokeWidth="1" />
+      </g>
+    </svg>
+  );
+}
 
 function Specimen() {
   return (
@@ -198,30 +265,50 @@ export function LandingPage() {
   return (
     <Layout>
       {/* Hero: the headline, then the annotated specimen across the full width */}
-      <section aria-labelledby="hero-title" className="mx-auto max-w-[1200px] px-4 pb-14 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
-        <h1
-          id="hero-title"
-          className="max-w-[18ch] text-[2.375rem] font-bold leading-[1.08] tracking-[-0.02em] text-text sm:text-[3rem] lg:text-[3.5rem]"
-        >
-          Look closely at a link before you trust it.
-        </h1>
-        <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <p className="max-w-[60ch] text-lg text-text-dim sm:text-[1.1875rem]">
-            ThreatLens reads a URL’s structure with a machine-learning model and shows you exactly which signals shaped
-            its verdict. The link itself is never opened.
-          </p>
-          <div className="flex shrink-0 flex-wrap gap-3">
-            <Link to="/app/scanner" className="btn btn-primary">
-              Check a link
-            </Link>
-            <Link to="/how-it-works" className="btn btn-secondary">
-              How it works
-            </Link>
+      <section aria-labelledby="hero-title" className="grid-bg glow-top border-b border-border">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:pb-20 lg:pt-20">
+          <div className="rise-in">
+            <p className="inline-flex items-center gap-2 rounded-full border border-accent-dim bg-accent-soft px-3 py-1 text-[0.8125rem] font-semibold text-accent">
+              <Sparkles size={14} aria-hidden />
+              Student research project · Albukhary International University
+            </p>
+            <h1
+              id="hero-title"
+              className="mt-6 text-[2.375rem] font-bold leading-[1.08] tracking-[-0.02em] text-text sm:text-[3rem] lg:text-[3.5rem]"
+            >
+              See the signals behind
+              <span className="block text-accent">suspicious links.</span>
+            </h1>
+            <p className="mt-6 max-w-[56ch] text-lg text-text-dim sm:text-[1.1875rem]">
+              ThreatLens reads a URL’s structure with a machine-learning model and shows you exactly which signals
+              shaped its verdict. The link itself is never opened.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/app/scanner" className="btn btn-primary">
+                <ShieldCheck size={18} aria-hidden />
+                Check a link
+              </Link>
+              <Link to="/how-it-works" className="btn btn-secondary">
+                How it works
+              </Link>
+            </div>
           </div>
+          <figure className="ticks panel relative p-4 shadow-[var(--shadow-pop)]">
+            <div className="panel-inset aspect-[4/3] overflow-hidden">
+              <HeroVisual />
+            </div>
+            <figcaption className="mono-label mt-3 text-center">
+              local lexical analysis · no destination fetching
+            </figcaption>
+            <span className="float-y absolute -left-3 -top-3 hidden items-center gap-1.5 rounded-full border border-ok-line bg-ok-soft px-3 py-1 text-[0.8125rem] font-semibold text-ok sm:inline-flex">
+              <ShieldCheck size={14} aria-hidden /> Explained, not just scored
+            </span>
+          </figure>
         </div>
-        <div className="mt-12">
-          <Specimen />
-        </div>
+      </section>
+
+      <section aria-label="An example link, annotated" className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-8">
+        <Specimen />
       </section>
 
       {/* What a verdict means */}
@@ -248,7 +335,7 @@ export function LandingPage() {
           </h2>
           <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="border-t-2 border-text pt-4">
+              <li key={s.title} className="border-t-2 border-accent-dim pt-4">
                 <p className="text-[0.9375rem] font-bold text-accent">Step {i + 1}</p>
                 <h3 className="mt-1 text-lg font-bold text-text">{s.title}</h3>
                 <p className="mt-1.5 text-[0.9375rem] text-text-dim">{s.body}</p>
@@ -308,16 +395,16 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section aria-label="Get started" className="border-t border-border bg-text">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-          <p className="max-w-[40ch] text-[1.375rem] font-bold leading-snug text-white">
-            Got a link you are unsure about? Check it in your private workspace.
+      <section aria-label="Get started" className="grid-bg glow-top border-t border-border">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <p className="max-w-[40ch] text-[1.375rem] font-bold leading-snug text-text">
+            Got a link you are unsure about? <span className="text-accent">Check it in your private workspace.</span>
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/signup" className="btn bg-white text-text hover:bg-accent-soft">
+            <Link to="/signup" className="btn btn-primary">
               Create a free account
             </Link>
-            <Link to="/login" className="btn border-white/40 text-white hover:bg-white/10">
+            <Link to="/login" className="btn btn-secondary">
               Sign in
             </Link>
           </div>

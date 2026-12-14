@@ -76,7 +76,7 @@ function AccountMenu() {
         className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 transition-colors hover:bg-surface-2"
       >
         <span
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-[0.8125rem] font-bold text-white"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-[0.8125rem] font-bold text-on-accent"
           aria-hidden
         >
           {initialsFor(displayName, email)}

@@ -198,7 +198,7 @@ export function ConfirmDialog({
         e.preventDefault();
         if (!busy) onCancel();
       }}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-[var(--radius-card)] border border-border bg-surface p-0 text-text shadow-[var(--shadow-pop)] backdrop:bg-text/40"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-[var(--radius-card)] border border-border bg-surface p-0 text-text shadow-[var(--shadow-pop)] backdrop:bg-black/60"
     >
       <div className="p-6">
         <h2 id="confirm-title" className="text-lg font-bold">
