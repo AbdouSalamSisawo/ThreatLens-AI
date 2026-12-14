@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowUpRight, CircleHelp, Eye, EyeOff, Scale, ScanSearch } from "lucide-react";
+import { ArrowRight, CircleHelp, Eye } from "lucide-react";
 import { Layout } from "../components/Layout";
 import { ScanInput } from "../components/ScanInput";
 import { ScanResultView } from "../components/ScanResultView";
@@ -57,21 +57,24 @@ const CHANNELS = [
 /* What the product commits to. Each card links to the page that backs it. */
 const PROMISES = [
   {
-    icon: ScanSearch,
+    image: "/images/card-explained.webp",
+    alt: "Illustration: a risk score under a magnifying glass, with the signals that raised or lowered it",
     title: "Explained, not just scored",
     body: "Every verdict lists the signals that pushed the score up or down, with each one’s exact contribution.",
     to: "/how-it-works",
     more: "How it works",
   },
   {
-    icon: EyeOff,
+    image: "/images/card-never-opened.webp",
+    alt: "Illustration: a web address inspected behind a shield with a crossed-out eye",
     title: "The link is never opened",
     body: "ThreatLens measures the text of the address only, so checking a link cannot alert whoever sent it.",
     to: "/security-privacy",
     more: "Security and privacy",
   },
   {
-    icon: Scale,
+    image: "/images/card-evidence.webp",
+    alt: "Illustration: a balance weighing successes against errors and edge cases",
     title: "Evidence, not proof",
     body: "The model can be wrong in both directions. Its errors are published next to its successes.",
     to: "/model-performance",
@@ -488,17 +491,29 @@ export function LandingPage() {
           lead="Most link checkers return a colour. ThreatLens returns its reasons, so you can judge the verdict for yourself."
           center
         />
-        <ul className="mt-14 grid gap-5 md:grid-cols-3">
+        <ul className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {PROMISES.map((p, i) => (
-            <Reveal as="li" key={p.title} delay={i * 120} className="glow-card flex flex-col p-8">
-              <span className="emoji-tile text-accent">
-                <p.icon size={24} aria-hidden />
-              </span>
-              <h3 className="mt-8 text-[1.375rem] font-semibold leading-tight text-text">{p.title}</h3>
+            <Reveal as="li" key={p.title} delay={i * 120} className="group flex flex-col sm:last:col-span-2 sm:last:mx-auto sm:last:w-[calc(50%-0.75rem)] lg:last:col-span-1 lg:last:w-auto">
+              <Link to={p.to} tabIndex={-1} aria-hidden className="block overflow-hidden rounded-[20px] border border-white/10">
+                <img
+                  src={p.image}
+                  alt=""
+                  width={1200}
+                  height={675}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              </Link>
+              <span className="sr-only">{p.alt}</span>
+              <h3 className="mt-7 text-[1.375rem] font-semibold leading-[1.3] text-text sm:text-[1.5rem]">{p.title}</h3>
               <p className="mt-3 flex-1 text-[0.9375rem] leading-[1.7] text-text-dim">{p.body}</p>
-              <Link to={p.to} className="mt-6 inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-text transition-colors hover:text-glow">
+              <Link
+                to={p.to}
+                className="mt-5 inline-flex w-fit items-center gap-2 text-[0.9375rem] font-medium text-accent transition-colors hover:text-glow"
+              >
                 {p.more}
-                <ArrowUpRight size={16} aria-hidden />
+                <ArrowRight size={16} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </Reveal>
           ))}
