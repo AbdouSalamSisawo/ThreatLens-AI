@@ -401,25 +401,52 @@ export function LandingPage() {
 
       {/* Where suspicious links come from */}
       <section aria-labelledby="channels-title" className="border-t border-border">
-        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <h2 id="channels-title" className="text-[1.75rem] font-bold leading-tight text-text">
-            Where suspicious links reach you
-          </h2>
-          <p className="mt-3 max-w-[60ch] text-text-dim">
-            Phishing arrives wherever people click. Whatever the channel, you can copy the link and check it before you
-            open it.
-          </p>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {CHANNELS.map((c) => (
-              <li key={c.title} className="panel p-5 transition-colors hover:border-accent-dim">
-                <span aria-hidden className="emoji-tile">
-                  {c.emoji}
-                </span>
-                <h3 className="mt-4 text-lg font-bold text-text">{c.title}</h3>
-                <p className="mt-1.5 text-[0.9375rem] text-text-dim">{c.body}</p>
-              </li>
-            ))}
-          </ul>
+        <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[0.85fr_1.4fr] lg:gap-14 lg:px-8 lg:py-20">
+          <figure className="ticks panel relative overflow-hidden p-2">
+            <img
+              src="/images/reading-phone.webp"
+              alt="A woman reading a message on her phone"
+              width={1000}
+              height={899}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[10/9] w-full rounded-[calc(var(--radius-card)-4px)] object-cover"
+            />
+            <span className="float-y absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full border border-warn-line bg-warn-soft px-3 py-1 text-[0.8125rem] font-semibold text-warn">
+              <span aria-hidden>🤔</span> Is this link really from them?
+            </span>
+            <figcaption className="px-2 pb-1 pt-2.5 text-[0.75rem] text-text-faint">
+              Photo:{" "}
+              <a
+                href="https://unsplash.com/photos/WCAzh9gI5UU"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-text-dim"
+              >
+                Volodymyr Hryshchenko on Unsplash
+              </a>
+            </figcaption>
+          </figure>
+          <div>
+            <h2 id="channels-title" className="text-[1.75rem] font-bold leading-tight text-text">
+              Where suspicious links reach you
+            </h2>
+            <p className="mt-3 max-w-[60ch] text-text-dim">
+              Phishing arrives wherever people click. Whatever the channel, you can copy the link and check it before
+              you open it.
+            </p>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+              {CHANNELS.map((c) => (
+                <li key={c.title} className="panel p-5 transition-colors hover:border-accent-dim">
+                  <span aria-hidden className="emoji-tile">
+                    {c.emoji}
+                  </span>
+                  <h3 className="mt-4 text-lg font-bold text-text">{c.title}</h3>
+                  <p className="mt-1.5 text-[0.9375rem] text-text-dim">{c.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 

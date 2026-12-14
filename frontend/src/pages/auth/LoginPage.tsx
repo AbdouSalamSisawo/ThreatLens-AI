@@ -15,6 +15,7 @@ import {
   isSupabaseConfigured,
 } from "../../lib/supabase";
 import { Logo } from "../../components/Logo";
+import { AuthFrame } from "../../components/AuthFrame";
 
 function GoogleIcon() {
   return (
@@ -111,7 +112,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10">
+    <AuthFrame>
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <Link to="/" aria-label="ThreatLens AI home">
@@ -270,6 +271,6 @@ export function LoginPage() {
           Sessions are handled by Supabase Auth. Never share your password.
         </p>
       </div>
-    </div>
+    </AuthFrame>
   );
 }
