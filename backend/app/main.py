@@ -76,6 +76,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         state.rate_limiter = SlidingWindowRateLimiter(
             max_requests=settings.rate_limit_scan_per_minute, window_seconds=60
         )
+        state.public_rate_limiter = SlidingWindowRateLimiter(
+            max_requests=settings.rate_limit_public_scan_per_minute, window_seconds=60
+        )
         state.profile_service = None
         if settings.history_mode == "supabase":
             if not settings.supabase_configured:

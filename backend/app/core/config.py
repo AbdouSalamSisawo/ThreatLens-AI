@@ -67,6 +67,8 @@ class Settings(BaseSettings):
 
     # -- Rate limiting (in-process sliding window; single-instance only) ---------
     rate_limit_scan_per_minute: int = 30
+    # Visitors who are not signed in (landing-page instant check), per address.
+    rate_limit_public_scan_per_minute: int = 10
 
     # -- Reputation context (offline; no network request) ---------------------------
     # "established_domains" = offline list of long-established domains, used to

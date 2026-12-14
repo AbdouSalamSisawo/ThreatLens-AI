@@ -187,7 +187,8 @@ The project is connected to this repository through the Supabase GitHub integrat
 | `GET /api/ready` | public | Model + store readiness |
 | `GET /api/model-info` | public | Model metadata + headline metrics |
 | `GET /api/model-info/metrics` | public | Full evaluation report |
-| `POST /api/scan` | Bearer | Analyse a URL → classification, risk score, features, explanation |
+| `POST /api/scan` | Bearer | Analyse a URL → classification, risk score, features, explanation; saved to the user's history |
+| `POST /api/scan/public` | None | The landing-page instant check: same analysis, nothing stored, 10 requests/minute per client address |
 | `GET /api/history` | Bearer | List the caller's scans (search / filter / sort / paginate) |
 | `GET /api/history/{id}` | Bearer | One stored scan (full result) |
 | `DELETE /api/history/{id}` | Bearer | Delete one record |

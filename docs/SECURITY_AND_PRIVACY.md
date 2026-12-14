@@ -29,6 +29,7 @@ Optional external lookups (none integrated) would be a separate, documented oper
 ## 4. Rate limiting and abuse prevention
 
 - In-process sliding-window limiter on `POST /api/scan` (default 30 requests/minute/client, `RATE_LIMIT_SCAN_PER_MINUTE`), returning HTTP 429 with `Retry-After`.
+- `POST /api/scan/public` (the landing-page instant check, no sign-in) has its own, tighter limiter: 10 requests/minute per client address (`RATE_LIMIT_PUBLIC_SCAN_PER_MINUTE`). It stores nothing. The limiter lives in each server instance's memory, so on a serverless host the limit is per instance, not global.
 - **Documented limitation:** per-process memory — appropriate for the single-instance prototype; a multi-instance deployment must replace it with a shared store (e.g. Redis).
 
 ## 5. Frontend security

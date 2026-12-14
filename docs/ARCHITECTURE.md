@@ -44,7 +44,7 @@ Solid path = the mandatory scan flow. Dashed = optional, policy-controlled compo
 app/
 ├── main.py                 # app factory, lifespan wiring, middleware, error handlers
 ├── api/                    # thin route modules
-│   ├── routes_scan.py      # POST /api/scan (the core flow, auth-protected)
+│   ├── routes_scan.py      # POST /api/scan (auth-protected, saved) + /api/scan/public (instant check, not stored)
 │   ├── routes_health.py    # /api/health, /api/ready (honest state, public)
 │   ├── routes_model.py     # /api/model-info, /api/model-info/metrics (public)
 │   ├── routes_history.py   # list / get / delete / clear (user-scoped)

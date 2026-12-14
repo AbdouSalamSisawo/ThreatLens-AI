@@ -37,7 +37,105 @@ def scan_url(
     state = request.app.state
 
     # -- Rate limiting (per authenticated user, not per IP) -------------------
-    allowed, retry_after = state.rate_limiter.check(f"scan:{user.id}")
+    _enforce_rate_limit(state.rate_limiter, f"scan:{user.id}", response)
+
+    url, parsed, prediction, explanation, threat_intel, adjustment = _analyse(state, payload.url)
+
+    # -- Optional persistence per configured policy -------------------------------
+    # Ownership comes from the verified token, never from the browser.
+    scan_id = state.new_scan_id()
+    scan_timestamp = state.utc_now_iso()
+    history_saved = False
+    record = {
+        "id": scan_id,
+        "user_id": user.id,
+        "created_at": scan_timestamp,
+        "url": url,
+        "classification": prediction["classification"],
+        "binary_prediction": prediction["binary_prediction"],
+        "risk_score": prediction["risk_score"],
+        "probability": prediction["probability_phishing"],
+        "model_version": state.inference_service.model_version,
+        "result": None,
+    }
+    try:
+        record["result"] = True  # full JSON persisted by store if supported
+        if state.history_store.mode != "disabled":
+            full_result = _build_result(
+                state, record, url, parsed, prediction, explanation, scan_timestamp,
+                threat_intel, adjustment,
+            )
+            record["result"] = full_result.model_dump()
+            state.history_store.save(record, user)
+            history_saved = True
+    except Exception:  # noqa: BLE001 - history failure must not break scanning
+        logger.exception("History persistence failed (scan result still returned)")
+        history_saved = False
+
+    result = _build_result(
+        state, record, url, parsed, prediction, explanation, scan_timestamp,
+        threat_intel, adjustment,
+    )
+    result.history_saved = history_saved
+    logger.info(
+        "scan %s %s -> %s (%.3f)", scan_id, redact_url(url),
+        prediction["classification"], prediction["probability_phishing"],
+    )
+    return result
+
+
+@router.post(
+    "/scan/public",
+    response_model=ScanResult,
+    responses={400: {"description": "Invalid input"},
+               429: {"description": "Rate limited"},
+               503: {"description": "Model unavailable"}},
+)
+def scan_url_public(payload: ScanRequest, request: Request, response: Response) -> ScanResult:
+    """Instant check for visitors who are not signed in.
+
+    Same model, explanation and limits as /api/scan, but nothing is stored:
+    there is no account to own a record. Rate limited per client address,
+    more tightly than signed-in scanning.
+    """
+    state = request.app.state
+    _enforce_rate_limit(
+        state.public_rate_limiter, f"public-scan:{_client_address(request)}", response
+    )
+
+    url, parsed, prediction, explanation, threat_intel, adjustment = _analyse(state, payload.url)
+
+    scan_timestamp = state.utc_now_iso()
+    record = {"id": state.new_scan_id()}
+    result = _build_result(
+        state, record, url, parsed, prediction, explanation, scan_timestamp,
+        threat_intel, adjustment,
+    )
+    result.history_saved = False
+    logger.info(
+        "public scan %s -> %s (%.3f)", redact_url(url),
+        prediction["classification"], prediction["probability_phishing"],
+    )
+    return result
+
+
+def _client_address(request: Request) -> str:
+    """Best available client address for rate limiting.
+
+    Behind Vercel the platform sets x-real-ip / x-forwarded-for itself; when
+    run directly, the socket peer address is used.
+    """
+    real_ip = request.headers.get("x-real-ip")
+    if real_ip:
+        return real_ip.strip()
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _enforce_rate_limit(limiter, key: str, response: Response) -> None:
+    allowed, retry_after = limiter.check(key)
     if not allowed:
         response.headers["Retry-After"] = str(retry_after)
         raise HTTPException(
@@ -49,9 +147,12 @@ def scan_url(
             },
         )
 
+
+def _analyse(state, raw_url: str):
+    """Validate, parse, score and explain a URL. Never contacts the URL."""
     # -- Server-side validation (client validation is never trusted) ----------
     settings = state.settings
-    verdict = validate_url_input(payload.url, settings.max_url_length)
+    verdict = validate_url_input(raw_url, settings.max_url_length)
     if not verdict.ok:
         raise HTTPException(
             status_code=400,
@@ -148,49 +249,7 @@ def scan_url(
         ]
         prediction = {**prediction, "classification": "likely_benign"}
 
-    # -- Optional persistence per configured policy -------------------------------
-    # Ownership comes from the verified token, never from the browser.
-    scan_id = state.new_scan_id()
-    scan_timestamp = state.utc_now_iso()
-    history_saved = False
-    record = {
-        "id": scan_id,
-        "user_id": user.id,
-        "created_at": scan_timestamp,
-        "url": url,
-        "classification": prediction["classification"],
-        "binary_prediction": prediction["binary_prediction"],
-        "risk_score": prediction["risk_score"],
-        "probability": prediction["probability_phishing"],
-        "model_version": state.inference_service.model_version,
-        "result": None,
-    }
-    try:
-        record["result"] = True  # full JSON persisted by store if supported
-        if state.history_store.mode != "disabled":
-            from app.schemas.scan import ScanResult as SR
-
-            full_result = _build_result(
-                state, record, url, parsed, prediction, explanation, scan_timestamp,
-                threat_intel, adjustment,
-            )
-            record["result"] = full_result.model_dump()
-            state.history_store.save(record, user)
-            history_saved = True
-    except Exception:  # noqa: BLE001 - history failure must not break scanning
-        logger.exception("History persistence failed (scan result still returned)")
-        history_saved = False
-
-    result = _build_result(
-        state, record, url, parsed, prediction, explanation, scan_timestamp,
-        threat_intel, adjustment,
-    )
-    result.history_saved = history_saved
-    logger.info(
-        "scan %s %s -> %s (%.3f)", scan_id, redact_url(url),
-        prediction["classification"], prediction["probability_phishing"],
-    )
-    return result
+    return url, parsed, prediction, explanation, threat_intel, adjustment
 
 
 _BAND_NAMES = {

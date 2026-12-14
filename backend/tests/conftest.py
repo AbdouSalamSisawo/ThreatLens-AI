@@ -215,6 +215,7 @@ def make_test_settings(**over) -> Settings:
         database_path=None,
         history_mode="sqlite",
         rate_limit_scan_per_minute=1000,  # not a limiter test by default
+        rate_limit_public_scan_per_minute=1000,
         cors_origins="http://localhost:5173",
         supabase_url="https://test-project.supabase.co",
         supabase_publishable_key="test-publishable-key",
