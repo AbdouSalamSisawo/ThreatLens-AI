@@ -48,7 +48,7 @@ export function ResetPasswordPage() {
           </Link>
         </div>
 
-        <div className="panel p-6 sm:p-8">
+        <div className="panel rounded-[20px] p-6 sm:p-8">
           {done ? (
             <div className="text-center">
               <ShieldCheck className="mx-auto text-ok" size={40} aria-hidden />

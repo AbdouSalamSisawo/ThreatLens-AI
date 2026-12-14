@@ -81,7 +81,7 @@ export function ScanInput({
             disabled={loading}
             aria-invalid={localError ? true : undefined}
             aria-describedby={localError ? "scan-url-error" : "scan-url-help"}
-            className="input min-h-[3.25rem] flex-1 font-mono text-[1rem] disabled:opacity-60"
+            className="input min-h-[3.25rem] flex-1 font-mono sm:rounded-full sm:px-5 text-[1rem] disabled:opacity-60"
           />
           <button type="submit" disabled={loading} className="btn btn-primary min-h-[3.25rem] px-6" aria-busy={loading || undefined}>
             <ScanSearch size={18} aria-hidden />
@@ -111,7 +111,7 @@ export function ScanInput({
               setLocalError(null);
               inputRef.current?.focus();
             }}
-            className="min-h-9 rounded-full border border-border-strong bg-surface px-3 text-[0.875rem] text-text-dim transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+            className="min-h-9 rounded-full border-[0.5px] border-[#434343] bg-white/5 px-3.5 text-[0.875rem] text-text-dim transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
           >
             {ex.label}
           </button>

@@ -6,13 +6,19 @@
 
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
+import { RollText } from "./motion";
 import { AlertCircle, CheckCircle2, Info, Loader2, TriangleAlert, type LucideIcon } from "lucide-react";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
-type Size = "md" | "sm";
+type Size = "md" | "sm" | "lg";
 
 function btnClass(variant: Variant, size: Size, extra?: string) {
-  return ["btn", `btn-${variant}`, size === "sm" ? "btn-sm" : "", extra ?? ""].filter(Boolean).join(" ");
+  return ["btn", `btn-${variant}`, size === "md" ? "" : `btn-${size}`, extra ?? ""].filter(Boolean).join(" ");
+}
+
+/** Plain-text labels get the hover text roll; anything richer renders as is. */
+function label(children: ReactNode) {
+  return typeof children === "string" ? <RollText>{children}</RollText> : children;
 }
 
 export function Button({
@@ -38,7 +44,7 @@ export function Button({
       ) : (
         Icon && <Icon size={16} aria-hidden />
       )}
-      {children}
+      {label(children)}
     </button>
   );
 }
@@ -54,7 +60,7 @@ export function ButtonLink({
   return (
     <Link className={btnClass(variant, size, className)} {...rest}>
       {Icon && <Icon size={16} aria-hidden />}
-      {children}
+      {label(children)}
     </Link>
   );
 }
@@ -72,7 +78,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-text sm:text-[2rem]">
+        <h1 className="text-[2rem] font-semibold leading-[1.1] tracking-[-0.035em] text-text sm:text-[2.5rem]">
           {title}
         </h1>
         {description && <p className="measure mt-2 text-base text-text-dim">{description}</p>}
@@ -135,7 +141,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full border-[0.5px] border-[#434343] bg-white/5 text-accent">
         <Icon size={22} aria-hidden />
       </span>
       <h3 className="mt-4 text-base font-bold text-text">{title}</h3>
@@ -231,11 +237,11 @@ export function Article({ title, description, children }: { title: string; descr
 export function ArticleSection({ id, title, icon: Icon, children }: { id: string; title: string; icon?: LucideIcon; children: ReactNode }) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="flex items-center gap-2.5 text-[1.375rem] font-bold leading-tight text-text">
+      <h2 id={id} className="flex items-center gap-2.5 text-[1.625rem] font-semibold leading-tight tracking-[-0.03em] text-text">
         {Icon && <Icon size={22} className="shrink-0 text-accent" aria-hidden />}
         {title}
       </h2>
-      <div className="mt-4 space-y-4 text-[1.0625rem] leading-relaxed text-text-dim [&_strong]:text-text">{children}</div>
+      <div className="mt-4 space-y-4 text-[1.0625rem] leading-[1.75] text-text-dim [&_strong]:text-text">{children}</div>
     </section>
   );
 }

@@ -1,104 +1,122 @@
 @import "tailwindcss";
 
 /* Self-hosted typefaces (no third-party font requests: privacy is a product
-   promise). Atkinson Hyperlegible was designed by the Braille Institute to
-   keep look-alike characters distinct (l / 1 / I, O / 0, rn / m) - the very
-   characters phishing domains abuse. The mono cut is used only for URLs. */
-@import "@fontsource-variable/atkinson-hyperlegible-next";
+   promise). Inter with optical sizing becomes its "Display" cut at heading
+   sizes; Work Sans carries running text. URLs stay in Atkinson Hyperlegible
+   Mono, which keeps look-alike characters distinct (l / 1 / I, O / 0, rn / m)
+   - the very characters phishing domains abuse. */
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/work-sans";
 @import "@fontsource-variable/atkinson-hyperlegible-mono";
 
 /* ==========================================================================
-   ThreatLens AI design tokens: the security-ops palette of the original
-   prototype. Deep navy surfaces, one teal signal colour for actions and the
-   brand, a blue for links and data, and status colours reserved for verdicts.
-   Contrast (WCAG): text 16.6:1, dim 8.7:1, faint 6.3:1 on the page; teal
-   10.8:1; every verdict colour >= 6:1 on its own soft fill.
+   ThreatLens AI design tokens. Deep blue-black night surfaces, one lime
+   signal colour for actions and the brand, a softer green for glows and
+   hover, and status colours reserved for verdicts.
+   Contrast (WCAG): text 19:1, dim 9:1, faint 6:1 on the page; lime 14:1;
+   every verdict colour >= 6:1 on its own soft fill.
    ========================================================================== */
 /* Short windows (e.g. laptops at 125% scaling): tighter vertical rhythm */
 @custom-variant short (@media (max-height: 820px));
 
 @theme {
   /* Surfaces */
-  --color-bg: #0b1016;            /* page background */
-  --color-bg-deep: #070b10;       /* inputs, wells, code */
-  --color-surface: #121a23;       /* cards, panels, sidebar */
-  --color-surface-2: #16212c;     /* hovers, table headers */
-  --color-border: #1f2b38;        /* hairlines and card borders */
-  --color-border-strong: #2b3b4c; /* dividers, secondary-button borders */
-  --color-control: #5a6f86;       /* form-control boundary (>= 3:1, WCAG 1.4.11) */
+  --color-bg: #030e14;            /* page background */
+  --color-bg-deep: #020a0f;       /* inputs, wells, code */
+  --color-surface: #04141c;       /* cards, panels, sidebar */
+  --color-surface-2: #0a1e28;     /* hovers, table headers */
+  --color-border: #15252d;        /* hairlines and card borders */
+  --color-border-strong: #2e3b40; /* dividers, secondary-button borders */
+  --color-control: #5f6d6a;       /* form-control boundary (>= 3:1, WCAG 1.4.11) */
 
   /* Ink */
-  --color-text: #eaf0f6;
-  --color-text-dim: #a3b1c0;
-  --color-text-faint: #8796aa;
+  --color-text: #ffffff;
+  --color-text-dim: #aab1ad;
+  --color-text-faint: #8a938f;
 
-  /* Brand: teal signal, used for actions, the active state and the mark */
-  --color-accent: #38d9c3;
-  --color-accent-strong: #6ee7d6;   /* hover / active text on dark */
-  --color-accent-dim: #1f8b7e;
-  --color-accent-soft: #0f2b2a;     /* selected rows, highlights */
-  --color-on-accent: #04201c;       /* text on teal (9.7:1) */
-  --color-info: #66b9ff;            /* links and data */
+  /* Brand: lime signal, used for actions, the active state and the mark */
+  --color-accent: #d3ed05;
+  --color-accent-strong: #e4f75a;   /* hover / active text on dark */
+  --color-accent-dim: #6f7d0a;
+  --color-accent-soft: #161f0c;     /* selected rows, highlights */
+  --color-on-accent: #030e14;       /* text on lime (14:1) */
+  --color-info: #5db934;            /* glows, hover, data */
+  --color-glow: #5db934;
 
   /* Verdicts: reserved meaning, always paired with an icon and a label */
   --color-danger: #f0716c;          /* high risk */
   --color-danger-soft: #2a1517;
   --color-danger-line: #6e2b2c;
-  --color-warn: #e8b64c;            /* suspicious */
+  --color-warn: #f0b64c;            /* suspicious */
   --color-warn-soft: #2a2112;
   --color-warn-line: #6b5322;
   --color-ok: #4ade80;              /* likely benign */
-  --color-ok-soft: #0f2619;
+  --color-ok-soft: #0c2419;
   --color-ok-line: #1f6b3d;
-  --color-neutral: #a3b1c0;         /* uncertain / not available */
-  --color-neutral-soft: #18222d;
-  --color-neutral-line: #2b3b4c;
+  --color-neutral: #aab1ad;         /* uncertain / not available */
+  --color-neutral-soft: #0e1d24;
+  --color-neutral-line: #2e3b40;
 
-  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui,
-    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace,
-    "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-sans: "Work Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, "SFMono-Regular", Menlo,
+    Consolas, monospace;
 
-  /* Radius by hierarchy: controls 8, cards 12, pills full */
-  --radius-control: 8px;
-  --radius-card: 12px;
+  /* Headings and emphasis are semibold, never heavy */
+  --font-weight-bold: 600;
 
-  --shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(56 217 195 / 0.06);
-  --shadow-glow: 0 0 0 1px rgb(56 217 195 / 0.25), 0 8px 28px -10px rgb(56 217 195 / 0.45);
+  /* Radius by hierarchy: controls 10, cards 10, feature boxes 24, pills full */
+  --radius-control: 10px;
+  --radius-card: 10px;
+  --radius-box: 24px;
+  --radius-pill: 58px;
+
+  --shadow-pop: 0 24px 60px -20px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(197 197 197 / 0.06);
+  --shadow-glow: 0 0 0 1px rgb(211 237 5 / 0.3), 0 10px 34px -10px rgb(211 237 5 / 0.45);
 
   --breakpoint-xs: 26rem;
 }
 
 /* ---------- base ---------- */
 
-html {
-  color-scheme: dark;
-  -webkit-text-size-adjust: 100%;
-}
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
 
-body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  font-feature-settings: "kern", "liga";
-}
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "liga";
+  }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
+  /* Headings use Inter Display: tight, semibold, slightly negative tracking */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
 
-p {
-  text-wrap: pretty;
+  p {
+    text-wrap: pretty;
+  }
 }
 
 ::selection {
-  background: rgb(56 217 195 / 0.28);
+  background: rgb(211 237 5 / 0.3);
   color: var(--color-text);
 }
 
@@ -107,17 +125,17 @@ p {
    announced by screen readers but not outlined: they are not interactive. */
 :focus-visible:not([tabindex="-1"]) {
   outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
   border-radius: 6px;
 }
 
 /* ---------- components ---------- */
 
 @layer components {
-  /* Cards: raised navy panels. One border, no decorative shadow. */
+  /* Cards: dark panels with a faint 1px edge. */
   .panel {
     background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: 1px solid rgb(197 197 197 / 0.1);
     border-radius: var(--radius-card);
   }
 
@@ -127,25 +145,56 @@ p {
     border-radius: var(--radius-control);
   }
 
-  /* Buttons: one height scale, three emphasis levels, one destructive. */
+  /* Large feature box (call to action, hero check) */
+  .box {
+    position: relative;
+    background-color: var(--color-surface);
+    border-radius: var(--radius-box);
+    overflow: hidden;
+  }
+
+  /* Small pill label above a section heading */
+  .pill-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 7px 17px;
+    border-radius: 55px;
+    border: 0.5px solid #434343;
+    background-color: rgb(255 255 255 / 0.05);
+    color: var(--color-accent);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* Buttons: pills. One height scale, three emphasis levels, one destructive. */
   .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 2.75rem; /* 44 px touch target */
-    padding: 0 1.125rem;
-    border-radius: var(--radius-control);
+    padding: 0 1.375rem;
+    border-radius: var(--radius-pill);
     border: 1px solid transparent;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 0.9375rem;
     line-height: 1;
+    letter-spacing: -0.01em;
     white-space: nowrap;
     cursor: pointer;
     transition:
-      background-color 120ms ease,
-      border-color 120ms ease,
-      color 120ms ease;
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .btn-lg {
+    min-height: 3.25rem;
+    padding: 0 1.75rem;
+    font-size: 1rem;
   }
   .btn:disabled,
   .btn[aria-disabled="true"] {
@@ -153,8 +202,8 @@ p {
     opacity: 0.55;
   }
   .btn-sm {
-    min-height: 2.25rem;
-    padding: 0 0.875rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
     font-size: 0.875rem;
   }
   .btn-primary {
@@ -166,24 +215,24 @@ p {
     box-shadow: var(--shadow-glow);
   }
   .btn-secondary {
-    background-color: var(--color-surface);
-    border-color: var(--color-border-strong);
+    background-color: rgb(255 255 255 / 0.03);
+    border-color: #434343;
     color: var(--color-text);
   }
   .btn-secondary:hover:not(:disabled) {
-    background-color: var(--color-surface-2);
-    border-color: var(--color-text-faint);
+    border-color: var(--color-accent);
+    color: var(--color-accent);
   }
   .btn-ghost {
     background-color: transparent;
     color: var(--color-text-dim);
   }
   .btn-ghost:hover:not(:disabled) {
-    background-color: var(--color-neutral-soft);
+    background-color: rgb(255 255 255 / 0.05);
     color: var(--color-text);
   }
   .btn-danger {
-    background-color: var(--color-surface);
+    background-color: transparent;
     border-color: var(--color-danger-line);
     color: var(--color-danger);
   }
@@ -191,11 +240,48 @@ p {
     background-color: var(--color-danger-soft);
   }
 
+  /* Header button: a dark pill inside a conic lime edge */
+  .btn-edge {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--color-bg), var(--color-bg)) padding-box,
+      conic-gradient(from 180deg, rgb(30 31 25), rgb(55 56 46), var(--color-accent), rgb(55 56 46), rgb(30 31 25))
+        border-box;
+    color: var(--color-text);
+  }
+  .btn-edge:hover:not(:disabled) {
+    color: var(--color-accent);
+    box-shadow: 0 0 24px -8px rgb(211 237 5 / 0.5);
+  }
+
+  /* Text roll: the label slides up and an identical copy rolls in on hover */
+  .roll {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    line-height: 1.2;
+    vertical-align: middle;
+  }
+  .roll > span {
+    display: block;
+    transition: transform 420ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .roll > span::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 100%;
+  }
+  .btn:hover:not(:disabled) .roll > span,
+  .btn:focus-visible .roll > span {
+    transform: translateY(-100%);
+  }
+
   /* Form fields */
   .field-label {
     display: block;
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--color-text);
   }
   .field-hint {
@@ -204,17 +290,17 @@ p {
   }
   .input {
     width: 100%;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.875rem;
+    min-height: 2.875rem;
+    padding: 0.5rem 1rem;
     border-radius: var(--radius-control);
     border: 1px solid var(--color-control);
     background-color: var(--color-bg-deep);
     color: var(--color-text);
     font-size: 1rem;
-    transition: border-color 120ms ease, box-shadow 120ms ease;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
   }
   .input::placeholder {
-    color: #74849a; /* 4.9:1 on the input well */
+    color: #7c8784; /* 4.8:1 on the input well */
   }
   .input:hover {
     border-color: var(--color-text-dim);
@@ -222,7 +308,7 @@ p {
   .input:focus {
     outline: none;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgb(56 217 195 / 0.2);
+    box-shadow: 0 0 0 3px rgb(211 237 5 / 0.18);
   }
   .input[aria-invalid="true"] {
     border-color: var(--color-danger);
@@ -233,20 +319,23 @@ p {
 
   /* Inline text links */
   .link {
-    color: var(--color-accent-strong);
-    font-weight: 600;
+    color: var(--color-accent);
+    font-weight: 500;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
     text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+    transition: color 160ms ease;
   }
   .link:hover {
-    text-decoration-color: var(--color-accent-strong);
+    color: var(--color-glow);
+    text-decoration-color: var(--color-glow);
   }
 
   /* URLs are always inert text, set in the disambiguating mono cut. */
   .url-text {
     font-family: var(--font-mono);
+    letter-spacing: 0;
     word-break: break-all;
     overflow-wrap: anywhere;
   }
@@ -254,6 +343,66 @@ p {
   /* Readable measure for running text */
   .measure {
     max-width: 68ch;
+  }
+
+  /* Display type scale (Inter Display) */
+  .display-1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.625rem, 6vw, 5rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+  .display-2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.875rem, 3.6vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+  .display-3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  /* Feature card: a green glow rises from below on hover */
+  .glow-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background-color: var(--color-surface);
+    border: 1px solid rgb(197 197 197 / 0.08);
+    border-radius: var(--radius-card);
+    transition: border-color 300ms ease, transform 300ms ease;
+  }
+  .glow-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    bottom: -60%;
+    width: 80%;
+    height: 80%;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: var(--color-glow);
+    filter: blur(70px);
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+  .glow-card:hover {
+    border-color: rgb(93 185 52 / 0.35);
+  }
+  .glow-card:hover::before {
+    opacity: 0.45;
+  }
+
+  /* Hairline-divided list */
+  .rule-list > * + * {
+    border-top: 0.5px solid #434343;
   }
 }
 
@@ -283,11 +432,11 @@ p {
   animation: progress-slide 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
-/* One reveal: a new result announces itself once. */
+/* A new result announces itself once. */
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -295,89 +444,144 @@ p {
   }
 }
 .rise-in {
-  animation: rise-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ---------- signature surfaces (from the original prototype) ---------- */
+/* Scroll reveal: sections fade up once as they enter the viewport.
+   Hidden only when JS has marked the document ready, so content never
+   disappears if scripts fail. */
+.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(60px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal [data-reveal="scale"] {
+  transform: scale(0.6);
+}
+.js-reveal [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
 
-/* Faint engineering grid behind hero and scanner areas */
+/* Headline blur-in, letter by letter */
+@keyframes blur-in {
+  from {
+    opacity: 0.001;
+    filter: blur(10px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+.blur-letter {
+  display: inline-block;
+  animation: blur-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Words reveal one by one (call-to-action heading) */
+.reveal-word {
+  display: inline-block;
+}
+.js-reveal .is-visible .reveal-word,
+.js-reveal .reveal-word.is-visible {
+  animation: blur-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.js-reveal [data-reveal-words] .reveal-word {
+  opacity: 0.001;
+}
+.js-reveal [data-reveal-words].is-visible .reveal-word {
+  opacity: 1;
+}
+
+/* Hero background: green and lime light behind a soft blur */
+.hero-sky {
+  background:
+    radial-gradient(48% 60% at 78% 18%, rgb(93 185 52 / 0.22), transparent 70%),
+    radial-gradient(40% 50% at 12% 0%, rgb(211 237 5 / 0.08), transparent 70%),
+    var(--color-bg);
+}
+
+/* Faint square grid (behind the hero and the call to action) */
 .grid-bg {
   background-image:
-    linear-gradient(to right, rgb(102 185 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(102 185 255 / 0.045) 1px, transparent 1px);
-  background-size: 36px 36px;
+    linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+@keyframes grid-drift {
+  to {
+    background-position: 48px 48px;
+  }
+}
+.grid-drift {
+  animation: grid-drift 8s linear infinite;
 }
 
-/* A soft teal glow rising from the top of a section (layers with the grid) */
+/* A soft glow rising from the top of a section */
 .glow-top {
-  background-image: radial-gradient(60% 55% at 70% 0%, rgb(56 217 195 / 0.12), transparent 70%);
+  background-image: radial-gradient(60% 55% at 70% 0%, rgb(93 185 52 / 0.14), transparent 70%);
 }
 .grid-bg.glow-top {
   background-image:
-    radial-gradient(60% 55% at 70% 0%, rgb(56 217 195 / 0.12), transparent 70%),
-    linear-gradient(to right, rgb(102 185 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(102 185 255 / 0.05) 1px, transparent 1px);
-  background-size: auto, 36px 36px, 36px 36px;
+    radial-gradient(60% 55% at 70% 0%, rgb(93 185 52 / 0.14), transparent 70%),
+    linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
 }
 
-/* Corner ticks: a restrained technical frame */
+/* Blurred colour blobs for image cards */
+.blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+/* Corner ticks: kept as a no-op hook for older markup */
 .ticks {
   position: relative;
 }
-.ticks::before,
-.ticks::after {
-  content: "";
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  border-color: var(--color-accent-dim);
-  border-style: solid;
-  pointer-events: none;
-}
-.ticks::before {
-  top: -1px;
-  left: -1px;
-  border-width: 1px 0 0 1px;
-  border-top-left-radius: var(--radius-card);
-}
-.ticks::after {
-  bottom: -1px;
-  right: -1px;
-  border-width: 0 1px 1px 0;
-  border-bottom-right-radius: var(--radius-card);
-}
 
-/* Small uppercase-free mono label for technical captions */
+/* Small label for technical captions */
 .mono-label {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   color: var(--color-text-faint);
 }
 
-/* A soft square that holds a decorative emoji */
+/* A soft circle that holds a decorative emoji or icon */
 .emoji-tile {
   display: inline-flex;
-  height: 2.75rem;
-  width: 2.75rem;
+  height: 3.4375rem;
+  width: 3.4375rem;
   align-items: center;
   justify-content: center;
-  border-radius: 0.75rem;
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-surface-2);
-  font-size: 1.375rem;
+  border-radius: 999px;
+  border: 0.5px solid #434343;
+  background: rgb(255 255 255 / 0.05);
+  font-size: 1.5rem;
   line-height: 1;
 }
 
-/* Slow radar sweep and node pulse in the hero illustration */
+/* Orbit visual: rings turn slowly, a dot pulses at the centre */
 @keyframes sweep {
   to {
     transform: rotate(360deg);
   }
 }
-.radar-sweep {
+.radar-sweep,
+.orbit-spin {
   transform-box: view-box;
-  animation: sweep 9s linear infinite;
+  animation: sweep 40s linear infinite;
+}
+.orbit-spin-rev {
+  transform-box: view-box;
+  animation: sweep 60s linear infinite reverse;
 }
 @keyframes pulse-dot {
   0%,
@@ -391,6 +595,21 @@ p {
 .pulse-dot {
   animation: pulse-dot 2.4s ease-in-out infinite;
 }
+@keyframes pulse-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
 
 /* Gentle float for decorative badges */
 @keyframes float-y {
@@ -399,20 +618,61 @@ p {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-4px);
+    transform: translateY(-6px);
   }
 }
 .float-y {
   animation: float-y 5s ease-in-out infinite;
 }
 
+/* Marquee strip */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* The giant faded wordmark at the foot of the page */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3.5rem, 15vw, 13rem);
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scanline-track::after,
   .rise-in,
   .radar-sweep,
+  .orbit-spin,
+  .orbit-spin-rev,
   .pulse-dot,
-  .float-y {
+  .pulse-ring,
+  .float-y,
+  .grid-drift,
+  .marquee,
+  .blur-letter,
+  .reveal-word {
     animation: none !important;
+  }
+  .js-reveal [data-reveal],
+  .js-reveal [data-reveal-words] .reveal-word {
+    opacity: 1 !important;
+    transform: none !important;
   }
   .scanline-track::after {
     width: 100%;

@@ -46,7 +46,7 @@ export function ForgotPasswordPage() {
           </Link>
         </div>
 
-        <div className="panel p-6 sm:p-8">
+        <div className="panel rounded-[20px] p-6 sm:p-8">
           {sent ? (
             <div className="text-center">
               <MailCheck className="mx-auto text-accent" size={40} aria-hidden />

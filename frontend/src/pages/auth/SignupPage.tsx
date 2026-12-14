@@ -181,7 +181,7 @@ export function SignupPage() {
           <Link to="/" aria-label="ThreatLens AI home">
             <Logo />
           </Link>
-          <h1 className="mt-6 text-[1.75rem] font-bold leading-tight text-text short:mt-4 short:text-[1.5rem]">
+          <h1 className="mt-6 text-[2rem] font-semibold leading-[1.1] tracking-[-0.035em] text-text short:mt-4 short:text-[1.5rem]">
             Create your account
           </h1>
           <p className="mt-2 max-w-sm text-[0.9375rem] text-text-dim">
@@ -190,7 +190,7 @@ export function SignupPage() {
           </p>
         </div>
 
-        <div className="panel p-6 sm:p-8 short:sm:p-6">
+        <div className="panel rounded-[20px] p-6 sm:p-8 short:sm:p-6">
           {!isSupabaseConfigured() && (
             <div className="mb-5 rounded-[var(--radius-control)] border border-warn-line bg-warn-soft p-3 text-[0.875rem] text-text">
               <span className="font-semibold">Configuration required:</span>{" "}

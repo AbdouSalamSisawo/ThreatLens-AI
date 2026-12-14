@@ -134,8 +134,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       to={item.to}
       end={item.exact}
       className={({ isActive }) =>
-        `flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 text-[0.9375rem] font-semibold transition-colors ${
-          isActive ? "bg-accent-soft text-accent-strong" : "text-text-dim hover:bg-surface-2 hover:text-text"
+        `flex min-h-11 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-medium transition-colors ${
+          isActive ? "bg-accent text-on-accent" : "text-text-dim hover:bg-white/5 hover:text-text"
         }`
       }
     >
@@ -159,7 +159,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-surface lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/5 bg-surface lg:flex">
         <Link to="/app" className="mx-5 mt-5 mb-6 rounded-md" aria-label="ThreatLens AI workspace">
           <Logo compact />
         </Link>
@@ -173,7 +173,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur-sm">
+        <header className="sticky top-0 z-40 border-b border-white/5 bg-bg/80 backdrop-blur-md">
           <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-2 lg:hidden">
               <button
@@ -192,7 +192,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
             <div className="ml-auto flex items-center gap-3">
               {location.pathname !== "/app/scanner" && (
-                <Link to="/app/scanner" className="btn btn-primary btn-sm hidden sm:inline-flex">
+                <Link to="/app/scanner" className="btn btn-edge btn-sm hidden sm:inline-flex">
                   <ScanSearch size={16} aria-hidden />
                   Check a link
                 </Link>
