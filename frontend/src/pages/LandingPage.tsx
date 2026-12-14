@@ -394,22 +394,6 @@ export function LandingPage() {
           </div>
         </div>
       </section>
-
-      <section aria-label="Get started" className="grid-bg glow-top border-t border-border">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-          <p className="max-w-[40ch] text-[1.375rem] font-bold leading-snug text-text">
-            Got a link you are unsure about? <span className="text-accent">Check it in your private workspace.</span>
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/signup" className="btn btn-primary">
-              Create a free account
-            </Link>
-            <Link to="/login" className="btn btn-secondary">
-              Sign in
-            </Link>
-          </div>
-        </div>
-      </section>
     </Layout>
   );
 }
