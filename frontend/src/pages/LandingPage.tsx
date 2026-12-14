@@ -354,43 +354,49 @@ export function LandingPage() {
           transparent header, so it is pulled up by the header's height. */}
       <section aria-labelledby="hero-title" className="hero-sky relative -mt-20 overflow-hidden pt-20">
         <div aria-hidden className="grid-bg absolute inset-0 [mask-image:radial-gradient(70%_60%_at_50%_30%,#000,transparent)]" />
-        <div className="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.35fr_1fr] lg:px-8 lg:pb-24 lg:pt-20">
-          <div className="min-w-0">
-            <p className="pill-label rise-in">
-              <span aria-hidden>🎓</span>
-              Student research project, Albukhary International University
-            </p>
-            <h1 id="hero-title" className="display-1 mt-6 text-text">
-              <BlurInText text="Check a link before you click it" />
-            </h1>
-            <p className="rise-in mt-6 max-w-[54ch] text-lg leading-[1.7] text-text-dim [animation-delay:500ms]">
-              Paste a link below. A machine-learning model reads its structure and shows exactly which signals shaped
-              the verdict. No account needed, and the link itself is never opened.
-            </p>
-            <div className="rise-in box mt-8 border border-white/10 p-5 shadow-[var(--shadow-pop)] [animation-delay:650ms] sm:p-7">
-              <ScanInput
-                scan={scanFn}
-                onResult={(r) => {
-                  setError(null);
-                  setResult(r);
-                }}
-                onError={(e) => {
-                  setResult(null);
-                  setError(e);
-                }}
-                onScanningChange={setScanning}
-              />
-            </div>
+        {/* The orbit sits faintly behind the check, never in its way */}
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 hidden aspect-square w-[900px] -translate-x-1/2 -translate-y-1/2 opacity-20 md:block">
+          <OrbitVisual />
+        </div>
+        <div className="relative mx-auto max-w-[880px] px-4 pb-14 pt-8 text-center sm:px-6 sm:pt-10 short:pt-4 lg:pb-20">
+          <p className="pill-label rise-in">
+            <span aria-hidden>🎓</span>
+            Student research project, Albukhary International University
+          </p>
+          <h1
+            id="hero-title"
+            className="mt-5 font-display text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.035em] text-text sm:text-[3rem] lg:text-[3.75rem] short:mt-4 short:lg:text-[3.25rem]"
+          >
+            <BlurInText text="Check a link before you click it" step={22} />
+          </h1>
+          <p className="rise-in mx-auto mt-4 max-w-[58ch] text-[1.0625rem] leading-[1.65] text-text-dim [animation-delay:200ms] sm:text-lg">
+            Paste it below. The model reads its structure, never opens it, and shows which signals shaped the verdict.
+          </p>
+          <div className="rise-in box mx-auto mt-7 border border-white/10 p-5 text-left shadow-[var(--shadow-pop)] [animation-delay:250ms] sm:p-7 short:mt-5">
+            <ScanInput
+              scan={scanFn}
+              onResult={(r) => {
+                setError(null);
+                setResult(r);
+              }}
+              onError={(e) => {
+                setResult(null);
+                setError(e);
+              }}
+              onScanningChange={setScanning}
+            />
           </div>
-          <Reveal variant="scale" className="relative mx-auto hidden aspect-square w-full max-w-[460px] lg:block">
-            <OrbitVisual />
-            <span className="float-y absolute left-0 top-[12%] inline-flex items-center gap-1.5 rounded-full border-[0.5px] border-[#434343] bg-bg/80 px-3.5 py-1.5 text-[0.8125rem] text-text backdrop-blur">
+          <ul className="rise-in mt-6 flex flex-wrap justify-center gap-3 text-[0.8125rem] text-text [animation-delay:450ms]">
+            <li className="inline-flex items-center gap-1.5 rounded-full border-[0.5px] border-[#434343] bg-bg/70 px-3.5 py-1.5 backdrop-blur">
               <Eye size={14} className="text-accent" aria-hidden /> Read, never visited
-            </span>
-            <span className="float-y absolute bottom-[14%] right-0 inline-flex items-center gap-1.5 rounded-full border-[0.5px] border-[#434343] bg-bg/80 px-3.5 py-1.5 text-[0.8125rem] text-text backdrop-blur [animation-delay:1.5s]">
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full border-[0.5px] border-[#434343] bg-bg/70 px-3.5 py-1.5 backdrop-blur">
               <span aria-hidden>🔎</span> 57 signals, each explained
-            </span>
-          </Reveal>
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full border-[0.5px] border-[#434343] bg-bg/70 px-3.5 py-1.5 backdrop-blur">
+              <span aria-hidden>🔒</span> No account needed
+            </li>
+          </ul>
         </div>
       </section>
 
