@@ -14,6 +14,9 @@
    Contrast (WCAG): text 16.6:1, dim 8.7:1, faint 6.3:1 on the page; teal
    10.8:1; every verdict colour >= 6:1 on its own soft fill.
    ========================================================================== */
+/* Short windows (e.g. laptops at 125% scaling): tighter vertical rhythm */
+@custom-variant short (@media (max-height: 820px));
+
 @theme {
   /* Surfaces */
   --color-bg: #0b1016;            /* page background */

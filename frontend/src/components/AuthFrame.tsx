@@ -10,7 +10,7 @@ const PHOTO = {
 
 export function AuthFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-bg">
+    <div className="flex min-h-screen bg-bg lg:h-screen lg:overflow-hidden">
       <aside className="relative hidden w-[46%] max-w-[760px] overflow-hidden border-r border-border lg:block">
         <img
           src={PHOTO.src}
@@ -21,7 +21,7 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
         />
         {/* Darken towards the bottom so the text stays readable */}
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-bg via-bg/70 to-bg/10" />
-        <div className="absolute inset-x-0 bottom-0 p-10 xl:p-12">
+        <div className="absolute inset-x-0 bottom-0 p-10 short:p-8 xl:p-12">
           <p className="text-[1.75rem] font-bold leading-tight text-text">
             <span aria-hidden>🔍 </span>
             Check before you click.
@@ -45,7 +45,10 @@ export function AuthFrame({ children }: { children: React.ReactNode }) {
           </p>
         </div>
       </aside>
-      <div className="flex flex-1 flex-col items-center justify-center px-4 py-10">{children}</div>
+      <div className="flex flex-1 flex-col items-center px-4 py-10 short:py-6 lg:overflow-y-auto">
+        {/* my-auto centres the form when it fits and lets it scroll from the top when it does not */}
+        <div className="my-auto flex w-full justify-center">{children}</div>
+      </div>
     </div>
   );
 }

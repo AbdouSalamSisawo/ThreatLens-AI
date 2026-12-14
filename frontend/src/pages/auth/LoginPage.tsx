@@ -114,11 +114,11 @@ export function LoginPage() {
   return (
     <AuthFrame>
       <div className="w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center text-center">
+        <div className="mb-8 flex flex-col items-center text-center short:mb-5">
           <Link to="/" aria-label="ThreatLens AI home">
             <Logo />
           </Link>
-          <h1 className="mt-6 text-[1.75rem] font-bold leading-tight text-text">
+          <h1 className="mt-6 text-[1.75rem] font-bold leading-tight text-text short:mt-4 short:text-[1.5rem]">
             Welcome back
           </h1>
           <p className="mt-2 max-w-sm text-[0.9375rem] text-text-dim">
@@ -127,7 +127,7 @@ export function LoginPage() {
           </p>
         </div>
 
-        <div className="panel p-6 sm:p-8">
+        <div className="panel p-6 sm:p-8 short:sm:p-6">
           {!isSupabaseConfigured() && (
             <div className="mb-5 rounded-[var(--radius-control)] border border-warn-line bg-warn-soft p-3 text-[0.875rem] text-text">
               <span className="font-semibold">Configuration required:</span>{" "}
@@ -229,7 +229,7 @@ export function LoginPage() {
             </div>
           </form>
 
-          <div className="my-5 flex items-center gap-3" aria-hidden>
+          <div className="my-5 flex items-center gap-3 short:my-3.5" aria-hidden>
             <span className="h-px flex-1 bg-border" />
             <span className="text-[0.8125rem] text-text-faint">
               or
@@ -255,7 +255,7 @@ export function LoginPage() {
             </p>
           )}
 
-          <p className="mt-6 text-center text-[0.9375rem] text-text-dim">
+          <p className="mt-6 text-center text-[0.9375rem] text-text-dim short:mt-4">
             New to ThreatLens AI?{" "}
             <Link
               to={`/signup${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`}
@@ -266,7 +266,7 @@ export function LoginPage() {
           </p>
         </div>
 
-        <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[0.8125rem] text-text-faint">
+        <p className="mt-6 short:mt-4 flex items-center justify-center gap-1.5 text-center text-[0.8125rem] text-text-faint">
           <ShieldCheck size={13} aria-hidden />
           Sessions are handled by Supabase Auth. Never share your password.
         </p>
