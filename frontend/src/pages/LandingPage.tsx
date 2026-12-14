@@ -1,10 +1,14 @@
 import { Fragment, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { CircleHelp, EyeOff, FileSearch, Scale, ShieldCheck, Sparkles } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { CircleHelp, Scale, ShieldCheck } from "lucide-react";
 import { Layout } from "../components/Layout";
+import { ScanInput } from "../components/ScanInput";
+import { ScanResultView } from "../components/ScanResultView";
+import { ErrorPanel } from "../components/ErrorPanel";
+import { useAuth } from "../auth/AuthProvider";
 import { CLASSIFICATION_META, CLASSIFICATION_ORDER } from "../components/StatusBadge";
-import { api } from "../services/api";
-import type { ModelInfo } from "../types/api";
+import { api, ApiRequestError } from "../services/api";
+import type { ModelInfo, ScanResult } from "../types/api";
 
 /* The hero specimen: an example link (reserved .example domain, RFC 2606),
    annotated with signals the model genuinely measures. It is an illustration,
@@ -34,10 +38,19 @@ const ANNOTATIONS = [
 ];
 
 const STEPS = [
-  { title: "You paste a link", body: "Into your private workspace. Nothing is sent to the destination." },
-  { title: "It is read, not visited", body: "The address is put in a canonical form and measured: 57 lexical features." },
-  { title: "A trained model scores it", body: "Gradient-boosted trees estimate how closely it matches known phishing." },
-  { title: "You see the evidence", body: "Each signal’s exact contribution to the score, in plain language." },
+  { emoji: "📋", title: "You paste a link", body: "Into your private workspace. Nothing is sent to the destination." },
+  { emoji: "🔎", title: "It is read, not visited", body: "The address is put in a canonical form and measured: 57 lexical features." },
+  { emoji: "🧠", title: "A trained model scores it", body: "Gradient-boosted trees estimate how closely it matches known phishing." },
+  { emoji: "💡", title: "You see the evidence", body: "Each signal’s exact contribution to the score, in plain language." },
+];
+
+/* Where a suspicious link usually arrives. Plain descriptions only, no
+   statistics: the project has no data of its own on delivery channels. */
+const CHANNELS = [
+  { emoji: "📧", title: "Email", body: "Fake invoices, delivery notices and “verify your account” messages." },
+  { emoji: "💬", title: "Text messages", body: "Short links about parcels, bank alerts or prizes, sent by SMS." },
+  { emoji: "📱", title: "Social media and chat", body: "Links shared in direct messages, groups and comments." },
+  { emoji: "🔳", title: "QR codes", body: "A printed code hides the address until you scan it, so check it first." },
 ];
 
 /* The hero illustration from the original prototype: a static network of
@@ -262,53 +275,152 @@ function Evaluation() {
 }
 
 export function LandingPage() {
+  const { status } = useAuth();
+  const authed = status === "authenticated";
+  // Signed-in visitors get their usual saved scan; everyone else the public check.
+  const scanFn = authed ? api.scan : api.scanPublic;
+  const [result, setResult] = useState<ScanResult | null>(null);
+  const [error, setError] = useState<ApiRequestError | null>(null);
+  const [scanning, setScanning] = useState(false);
+
+  // "Check a link" in the header and footer lands here with the box focused.
+  const location = useLocation();
+  useEffect(() => {
+    if ((location.state as { focusCheck?: boolean } | null)?.focusCheck) {
+      window.scrollTo({ top: 0 });
+      document.getElementById("scan-url-input")?.focus();
+    }
+  }, [location.key, location.state]);
+
+  // Bring the result into view once it arrives.
+  useEffect(() => {
+    if (result || error) {
+      document.getElementById("instant-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [result, error]);
+
+  function reset() {
+    setResult(null);
+    setError(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.setTimeout(() => document.getElementById("scan-url-input")?.focus(), 300);
+  }
+
   return (
     <Layout>
-      {/* Hero: the headline, then the annotated specimen across the full width */}
+      {/* Hero: the instant check itself, open to everyone */}
       <section aria-labelledby="hero-title" className="grid-bg glow-top border-b border-border">
-        <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:pb-20 lg:pt-20">
-          <div className="rise-in">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.25fr_1fr] lg:px-8 lg:pb-16 lg:pt-16">
+          <div className="rise-in min-w-0">
             <p className="inline-flex items-center gap-2 rounded-full border border-accent-dim bg-accent-soft px-3 py-1 text-[0.8125rem] font-semibold text-accent">
-              <Sparkles size={14} aria-hidden />
+              <span aria-hidden>🎓</span>
               Student research project · Albukhary International University
             </p>
             <h1
               id="hero-title"
-              className="mt-6 text-[2.375rem] font-bold leading-[1.08] tracking-[-0.02em] text-text sm:text-[3rem] lg:text-[3.5rem]"
+              className="mt-5 text-[2.25rem] font-bold leading-[1.08] tracking-[-0.02em] text-text sm:text-[2.875rem] lg:text-[3.25rem]"
             >
-              See the signals behind
-              <span className="block text-accent">suspicious links.</span>
+              Is this link safe to open?
+              <span className="block text-accent">Check it in seconds.</span>
             </h1>
-            <p className="mt-6 max-w-[56ch] text-lg text-text-dim sm:text-[1.1875rem]">
-              ThreatLens reads a URL’s structure with a machine-learning model and shows you exactly which signals
-              shaped its verdict. The link itself is never opened.
+            <p className="mt-4 max-w-[56ch] text-lg text-text-dim">
+              Paste a link below. A machine-learning model reads its structure and shows exactly which signals shaped
+              the verdict. No account needed, and the link itself is never opened.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/app/scanner" className="btn btn-primary">
-                <ShieldCheck size={18} aria-hidden />
-                Check a link
-              </Link>
-              <Link to="/how-it-works" className="btn btn-secondary">
-                How it works
-              </Link>
+            <div className="ticks panel mt-7 p-5 shadow-[var(--shadow-pop)] sm:p-6">
+              <ScanInput
+                scan={scanFn}
+                onResult={(r) => {
+                  setError(null);
+                  setResult(r);
+                }}
+                onError={(e) => {
+                  setResult(null);
+                  setError(e);
+                }}
+                onScanningChange={setScanning}
+              />
             </div>
           </div>
-          <figure className="ticks panel relative p-4 shadow-[var(--shadow-pop)]">
+          <figure className="ticks panel relative hidden p-4 shadow-[var(--shadow-pop)] lg:block">
             <div className="panel-inset aspect-[4/3] overflow-hidden">
               <HeroVisual />
             </div>
             <figcaption className="mono-label mt-3 text-center">
               local lexical analysis · no destination fetching
             </figcaption>
-            <span className="float-y absolute -left-3 -top-3 hidden items-center gap-1.5 rounded-full border border-ok-line bg-ok-soft px-3 py-1 text-[0.8125rem] font-semibold text-ok sm:inline-flex">
+            <span className="float-y absolute -left-3 -top-3 inline-flex items-center gap-1.5 rounded-full border border-ok-line bg-ok-soft px-3 py-1 text-[0.8125rem] font-semibold text-ok">
               <ShieldCheck size={14} aria-hidden /> Explained, not just scored
             </span>
           </figure>
         </div>
       </section>
 
+      {/* The instant result, right under the box */}
+      {(scanning || result || error) && (
+        <section
+          id="instant-result"
+          aria-label="Result of your check"
+          className="mx-auto max-w-[1040px] scroll-mt-20 px-4 pt-10 sm:px-6 lg:px-8"
+        >
+          <div aria-live="polite">
+            {scanning && (
+              <div className="panel p-5" role="status">
+                <p className="font-semibold text-text">Checking the link…</p>
+                <p className="mt-1 text-[0.9375rem] text-text-dim">
+                  Reading its structure and scoring it. The link is not opened.
+                </p>
+                <div className="scanline-track mt-4 h-1.5 rounded-full" />
+              </div>
+            )}
+            {!scanning && result && <ScanResultView result={result} onRescan={reset} />}
+            {!scanning && error && <ErrorPanel error={error} />}
+          </div>
+          {!scanning && result && !authed && (
+            <div className="panel mt-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <p className="text-[0.9375rem] text-text-dim">
+                <span aria-hidden>💾 </span>
+                This check was not saved. Create a free account to keep a private history of every link you check.
+              </p>
+              <div className="flex shrink-0 flex-wrap gap-3">
+                <Link to="/signup" className="btn btn-primary">
+                  Create a free account
+                </Link>
+                <Link to="/login" className="btn btn-secondary">
+                  Sign in
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
       <section aria-label="An example link, annotated" className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-8">
         <Specimen />
+      </section>
+
+      {/* Where suspicious links come from */}
+      <section aria-labelledby="channels-title" className="border-t border-border">
+        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <h2 id="channels-title" className="text-[1.75rem] font-bold leading-tight text-text">
+            Where suspicious links reach you
+          </h2>
+          <p className="mt-3 max-w-[60ch] text-text-dim">
+            Phishing arrives wherever people click. Whatever the channel, you can copy the link and check it before you
+            open it.
+          </p>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CHANNELS.map((c) => (
+              <li key={c.title} className="panel p-5 transition-colors hover:border-accent-dim">
+                <span aria-hidden className="emoji-tile">
+                  {c.emoji}
+                </span>
+                <h3 className="mt-4 text-lg font-bold text-text">{c.title}</h3>
+                <p className="mt-1.5 text-[0.9375rem] text-text-dim">{c.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {/* What a verdict means */}
@@ -336,7 +448,12 @@ export function LandingPage() {
           <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {STEPS.map((s, i) => (
               <li key={s.title} className="border-t-2 border-accent-dim pt-4">
-                <p className="text-[0.9375rem] font-bold text-accent">Step {i + 1}</p>
+                <div className="flex items-center gap-3">
+                  <span aria-hidden className="emoji-tile">
+                    {s.emoji}
+                  </span>
+                  <p className="text-[0.9375rem] font-bold text-accent">Step {i + 1}</p>
+                </div>
                 <h3 className="mt-1 text-lg font-bold text-text">{s.title}</h3>
                 <p className="mt-1.5 text-[0.9375rem] text-text-dim">{s.body}</p>
               </li>
@@ -367,7 +484,9 @@ export function LandingPage() {
       <section aria-label="Privacy and limits" className="border-t border-border">
         <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:px-8 lg:py-20">
           <div className="flex gap-4">
-            <EyeOff size={24} className="mt-1 shrink-0 text-accent" aria-hidden />
+            <span aria-hidden className="emoji-tile shrink-0">
+              🙈
+            </span>
             <div>
               <h2 className="text-xl font-bold text-text">The link is never opened</h2>
               <p className="mt-2 text-text-dim">
@@ -380,7 +499,9 @@ export function LandingPage() {
             </div>
           </div>
           <div className="flex gap-4">
-            <FileSearch size={24} className="mt-1 shrink-0 text-accent" aria-hidden />
+            <span aria-hidden className="emoji-tile shrink-0">
+              ⚖️
+            </span>
             <div>
               <h2 className="text-xl font-bold text-text">A verdict is evidence, not proof</h2>
               <p className="mt-2 text-text-dim">

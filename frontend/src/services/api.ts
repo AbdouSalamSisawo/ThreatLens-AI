@@ -102,6 +102,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ url }),
     }),
+  /** Instant check for visitors who are not signed in. Nothing is stored. */
+  scanPublic: (url: string) =>
+    request<ScanResult>("/api/scan/public", {
+      method: "POST",
+      body: JSON.stringify({ url }),
+    }),
   modelInfo: () => request<ModelInfo>("/api/model-info"),
   modelMetrics: () => request<FullMetrics>("/api/model-info/metrics"),
   dashboard: () => request<DashboardData>("/api/dashboard"),

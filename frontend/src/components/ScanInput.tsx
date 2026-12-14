@@ -16,10 +16,13 @@ export function ScanInput({
   onResult,
   onError,
   onScanningChange,
+  scan = api.scan,
 }: {
   onResult: (r: ScanResult) => void;
   onError: (e: ApiRequestError) => void;
   onScanningChange?: (scanning: boolean) => void;
+  /** Which endpoint runs the check; the signed-in scan by default. */
+  scan?: (url: string) => Promise<ScanResult>;
 }) {
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
@@ -39,7 +42,7 @@ export function ScanInput({
     setLoading(true);
     onScanningChange?.(true);
     try {
-      onResult(await api.scan(candidate));
+      onResult(await scan(candidate));
     } catch (err) {
       onError(err instanceof ApiRequestError ? err : new ApiRequestError("Unexpected error while checking the link.", "unknown", 0));
     } finally {

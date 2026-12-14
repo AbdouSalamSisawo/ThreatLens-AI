@@ -75,7 +75,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
                 <Link to="/login" className="btn btn-ghost btn-sm hidden sm:inline-flex">
                   Sign in
                 </Link>
-                <Link to="/app/scanner" className="btn btn-primary btn-sm">
+                <Link to="/" state={{ focusCheck: true }} className="btn btn-primary btn-sm">
                   Check a link
                 </Link>
               </>
@@ -140,7 +140,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
           <div>
             <h2 className="text-[0.9375rem] font-bold text-text">Product</h2>
             <ul className="mt-3 space-y-2.5 text-[0.9375rem]">
-              <li><Link className="text-text-dim hover:text-accent" to="/app/scanner">Check a link</Link></li>
+              <li><Link className="text-text-dim hover:text-accent" to={authed ? "/app/scanner" : "/"} state={authed ? undefined : { focusCheck: true }}>Check a link</Link></li>
               <li><Link className="text-text-dim hover:text-accent" to="/how-it-works">How it works</Link></li>
               <li><Link className="text-text-dim hover:text-accent" to="/model-performance">Model evaluation</Link></li>
               <li><Link className="text-text-dim hover:text-accent" to="/signup">Create an account</Link></li>
