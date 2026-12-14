@@ -48,7 +48,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
     }`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg">
+    <div className="flex min-h-screen flex-col bg-bg bg-[radial-gradient(70%_520px_at_50%_0%,rgb(93_185_52/0.18),transparent_100%)] bg-no-repeat">
       <a
         href="#main-content"
         onClick={(e) => {
@@ -143,7 +143,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="mt-auto overflow-hidden border-t border-white/5 bg-bg">
+      <footer className="relative mt-auto overflow-hidden border-t border-white/5 bg-[radial-gradient(60%_45%_at_50%_100%,rgb(93_185_52/0.28),transparent_75%)]">
         <div className="mx-auto grid max-w-[1240px] gap-12 px-4 pb-10 pt-16 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr] lg:px-8">
           <div>
             <Logo />

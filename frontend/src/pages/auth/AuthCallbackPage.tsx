@@ -118,7 +118,7 @@ export function AuthCallbackPage() {
   }, [status, outcome, navigate, params]);
 
   return (
-    <div className="grid-bg flex min-h-screen flex-col items-center justify-center bg-bg px-4">
+    <div className="hero-sky flex min-h-screen flex-col items-center justify-center bg-bg px-4">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Logo />

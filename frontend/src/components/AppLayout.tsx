@@ -171,7 +171,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </p>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col bg-[radial-gradient(70%_480px_at_60%_0%,rgb(93_185_52/0.14),transparent_100%)] bg-no-repeat">
         {/* Top bar */}
         <header className="sticky top-0 z-40 border-b border-white/5 bg-bg/80 backdrop-blur-md">
           <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">

@@ -267,7 +267,7 @@ function Evaluation() {
     <div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {counters.map((c, i) => (
-          <Reveal as="li" key={c.label} delay={i * 90} className="panel p-7">
+          <Reveal as="li" key={c.label} delay={i * 90} className="glow-card p-7">
             <p className="font-display text-[2.75rem] font-semibold leading-none tracking-[-0.04em] text-text sm:text-[3.25rem]">
               <CountUp value={c.value} format={c.format} />
             </p>
@@ -308,6 +308,30 @@ function SectionHead({
       </h2>
       {lead && <p className={`mt-4 text-[1.0625rem] leading-[1.7] text-text-dim ${center ? "mx-auto max-w-[60ch]" : ""}`}>{lead}</p>}
     </Reveal>
+  );
+}
+
+/* Rows of soft squares that fade in and out at their own pace over the green
+   panel. Timings come from a fixed formula, so the pattern is the same on
+   every render (no layout shift, no randomness in tests). */
+function FlickerSquares({ count = 120 }: { count?: number }) {
+  const cells = Array.from({ length: count }, (_, i) => {
+    const h = (i * 7919) % 97; // cheap stable scatter
+    return { delay: (h % 23) * 0.35, dur: 3 + (h % 5), on: h % 3 !== 0 };
+  });
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-0 flex flex-wrap content-start justify-center gap-7 overflow-hidden p-4"
+    >
+      {cells.map((c, i) => (
+        <span
+          key={i}
+          className={c.on ? "flicker-cell" : "h-14 w-14"}
+          style={{ ["--flicker-delay" as string]: `${c.delay}s`, ["--flicker-dur" as string]: `${c.dur}s` }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -353,7 +377,6 @@ export function LandingPage() {
       {/* Hero: the instant check itself, open to everyone. It sits under the
           transparent header, so it is pulled up by the header's height. */}
       <section aria-labelledby="hero-title" className="hero-sky relative -mt-20 overflow-hidden pt-20">
-        <div aria-hidden className="grid-bg absolute inset-0 [mask-image:radial-gradient(70%_60%_at_50%_30%,#000,transparent)]" />
         {/* The orbit sits faintly behind the check, never in its way */}
         <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 hidden aspect-square w-[900px] -translate-x-1/2 -translate-y-1/2 opacity-20 md:block">
           <OrbitVisual />
@@ -456,7 +479,8 @@ export function LandingPage() {
       </section>
 
       {/* Why ThreatLens: three commitments */}
-      <section aria-labelledby="why-title" className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section aria-labelledby="why-title" className="green-band">
+        <div className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <SectionHead
           id="why-title"
           label="Why ThreatLens"
@@ -479,6 +503,7 @@ export function LandingPage() {
             </Reveal>
           ))}
         </ul>
+        </div>
       </section>
 
       {/* Where suspicious links reach you: image card + divided list */}
@@ -549,7 +574,8 @@ export function LandingPage() {
       </section>
 
       {/* Live evaluation of the deployed model: real counters only */}
-      <section aria-labelledby="eval-title" className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section aria-labelledby="eval-title" className="green-band">
+        <div className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <SectionHead
           id="eval-title"
           label="Measured, not promised"
@@ -558,6 +584,7 @@ export function LandingPage() {
         />
         <div className="mt-12">
           <Evaluation />
+        </div>
         </div>
       </section>
 
@@ -609,23 +636,22 @@ export function LandingPage() {
 
       {/* Call to action */}
       <section aria-labelledby="cta-title" className="mx-auto max-w-[1240px] px-4 pb-20 pt-8 sm:px-6 lg:px-8 lg:pb-28">
-        <Reveal className="box border border-white/10 px-6 py-16 text-center sm:px-12 lg:py-24">
-          <div aria-hidden className="grid-bg grid-drift absolute inset-0 opacity-60" />
-          <span aria-hidden className="blob left-1/2 top-full h-72 w-[60%] -translate-x-1/2 -translate-y-1/2 bg-glow/30" />
+        <Reveal className="box green-wash px-6 pb-24 pt-16 text-center sm:px-12 lg:pb-32 lg:pt-24">
+          <FlickerSquares />
           <div className="relative">
-            <p className="pill-label">Free, no account needed</p>
-            <h2 id="cta-title" className="display-2 mx-auto mt-6 max-w-[18ch] text-text">
+            <p className="pill-label border-white/20 bg-white/10 backdrop-blur">Free, no account needed</p>
+            <h2 id="cta-title" className="display-2 mx-auto mt-6 max-w-[18ch] text-white">
               <RevealWords text="Got a link you are not sure about?" />
             </h2>
-            <p className="mx-auto mt-5 max-w-[52ch] text-[1.0625rem] leading-[1.7] text-text-dim">
+            <p className="mx-auto mt-5 max-w-[52ch] text-[1.0625rem] leading-[1.7] text-white/90">
               Check it now, before you open it. Create an account if you want to keep a private history of your checks.
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <button type="button" onClick={focusCheck} className="btn btn-primary btn-lg">
+              <button type="button" onClick={focusCheck} className="btn btn-primary btn-lg shadow-[0_12px_40px_-12px_rgb(0_0_0/0.6)]">
                 <RollText>Check a link</RollText>
               </button>
               {!authed && (
-                <Link to="/signup" className="btn btn-secondary btn-lg">
+                <Link to="/signup" className="btn btn-lg border-white/30 bg-bg/40 text-white backdrop-blur hover:border-white hover:bg-bg/60">
                   Create a free account
                 </Link>
               )}
