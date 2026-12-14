@@ -58,7 +58,7 @@ const CHANNELS = [
 const PROMISES = [
   {
     image: "/images/card-explained.webp",
-    alt: "Illustration: a risk score under a magnifying glass, with the signals that raised or lowered it",
+    alt: "A real check of the example link above: high risk, score 99, with the five signals that moved it most and their exact contributions",
     title: "Explained, not just scored",
     body: "Every verdict lists the signals that pushed the score up or down, with each one’s exact contribution.",
     to: "/how-it-works",
