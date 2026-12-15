@@ -14,6 +14,7 @@ from app.services.feature_extractor import (
     parse_url,
 )
 from app.services.inference_service import InferenceError
+from app.services.link_notes import click_id_notice, find_click_ids
 from app.utils.validation import validate_url_input
 from app.schemas.scan import ScanRequest, ScanResult
 
@@ -39,7 +40,7 @@ def scan_url(
     # -- Rate limiting (per authenticated user, not per IP) -------------------
     _enforce_rate_limit(state.rate_limiter, f"scan:{user.id}", response)
 
-    url, parsed, prediction, explanation, threat_intel, adjustment = _analyse(state, payload.url)
+    url, parsed, prediction, explanation, threat_intel, adjustment, notices = _analyse(state, payload.url)
 
     # -- Optional persistence per configured policy -------------------------------
     # Ownership comes from the verified token, never from the browser.
@@ -63,7 +64,7 @@ def scan_url(
         if state.history_store.mode != "disabled":
             full_result = _build_result(
                 state, record, url, parsed, prediction, explanation, scan_timestamp,
-                threat_intel, adjustment,
+                threat_intel, adjustment, notices,
             )
             record["result"] = full_result.model_dump()
             state.history_store.save(record, user)
@@ -74,7 +75,7 @@ def scan_url(
 
     result = _build_result(
         state, record, url, parsed, prediction, explanation, scan_timestamp,
-        threat_intel, adjustment,
+        threat_intel, adjustment, notices,
     )
     result.history_saved = history_saved
     logger.info(
@@ -103,13 +104,13 @@ def scan_url_public(payload: ScanRequest, request: Request, response: Response) 
         state.public_rate_limiter, f"public-scan:{_client_address(request)}", response
     )
 
-    url, parsed, prediction, explanation, threat_intel, adjustment = _analyse(state, payload.url)
+    url, parsed, prediction, explanation, threat_intel, adjustment, notices = _analyse(state, payload.url)
 
     scan_timestamp = state.utc_now_iso()
     record = {"id": state.new_scan_id()}
     result = _build_result(
         state, record, url, parsed, prediction, explanation, scan_timestamp,
-        threat_intel, adjustment,
+        threat_intel, adjustment, notices,
     )
     result.history_saved = False
     logger.info(
@@ -209,9 +210,8 @@ def _analyse(state, raw_url: str):
             "reason": (
                 f"The model alone rated this link {_BAND_NAMES[prediction['classification']]}, "
                 f"but its real domain is {threat_intel.get('matched_domain')}, one of the most "
-                "widely linked sites on the web. Sign-in and account pages of large sites "
-                "often look like phishing to a model that reads only the address, so the "
-                "verdict was lowered to likely benign."
+                f"widely linked sites on the web. {_likely_cause(url)} so the verdict was "
+                "lowered to likely benign."
             ),
         }
 
@@ -249,7 +249,40 @@ def _analyse(state, raw_url: str):
         ]
         prediction = {**prediction, "classification": "likely_benign"}
 
-    return url, parsed, prediction, explanation, threat_intel, adjustment
+    # -- Notes about the link (never change the verdict) --------------------
+    notices = []
+    notice = click_id_notice(url, lambda u: _score_or_none(state, u))
+    if notice is not None:
+        notices.append(notice)
+
+    return url, parsed, prediction, explanation, threat_intel, adjustment, notices
+
+
+_SIGNIN_WORDS = ("login", "log-in", "signin", "sign-in", "logon", "account", "auth", "password", "verify")
+
+
+def _likely_cause(url: str) -> str:
+    """Why a large site's link looked risky to the model, for the adjustment reason."""
+    if find_click_ids(url):
+        return (
+            "Links carrying a click-tracking code from a search engine or social network "
+            "often look like phishing to a model that reads only the address,"
+        )
+    if any(w in url.lower() for w in _SIGNIN_WORDS):
+        return (
+            "Sign-in and account pages of large sites often look like phishing to a model "
+            "that reads only the address,"
+        )
+    return "Pages of large sites sometimes look like phishing to a model that reads only the address,"
+
+
+def _score_or_none(state, url: str) -> int | None:
+    """Score another form of the submitted URL with the same model, for a note only."""
+    try:
+        return int(state.inference_service.predict(url)["risk_score"])
+    except Exception:  # noqa: BLE001 - a note must never break the scan
+        logger.warning("Could not score the comparison URL for a note")
+        return None
 
 
 _BAND_NAMES = {
@@ -261,7 +294,7 @@ _BAND_NAMES = {
 
 def _build_result(
     state, record, url, parsed, prediction, explanation, scan_timestamp,
-    threat_intel, adjustment,
+    threat_intel, adjustment, notices,
 ) -> ScanResult:
     features = prediction["features"]
     if threat_intel.get("provider") == "none":
@@ -287,6 +320,7 @@ def _build_result(
         explanation=explanation,
         threat_intelligence=threat_intel,
         verdict_adjustment=adjustment,
+        notices=notices,
         model_version=state.inference_service.model_version,
         model_id=state.inference_service.model_id,
         selected_model=state.inference_service.selected_model,

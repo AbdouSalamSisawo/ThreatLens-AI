@@ -181,3 +181,15 @@ class TestVerdictAdjustment:
         body = client.post("/api/scan", json={"url": "https://www.paypal.com/signin"}).json()
         assert body["classification"] == "likely_benign"
         assert body["verdict_adjustment"] is None
+
+    def test_reason_names_the_likely_cause(self, client, monkeypatch):
+        _force_probability(client, monkeypatch, 0.97)
+
+        def reason(url):
+            return client.post("/api/scan", json={"url": url}).json()["verdict_adjustment"]["reason"]
+
+        assert "Sign-in" in reason("https://www.paypal.com/signin")
+        click = reason("https://www.youtube.com/watch?v=abc&fbclid=XYZ")
+        assert "click-tracking code" in click and "Sign-in" not in click
+        plain = reason("https://www.youtube.com/watch?v=abc")
+        assert "Sign-in" not in plain and "click-tracking" not in plain

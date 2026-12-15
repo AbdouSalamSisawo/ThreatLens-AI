@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, Check, ChevronDown, CircleHelp, Copy, Layers, ListChecks, Ruler, ScanSearch, TrendingDown, TrendingUp, Waypoints } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, CircleHelp, Copy, Info, Layers, ListChecks, Ruler, ScanSearch, TrendingDown, TrendingUp, Waypoints } from "lucide-react";
 import type { ModelContribution, ScanResult } from "../types/api";
 import { CLASSIFICATION_META, SeverityDot, StatusBadge } from "./StatusBadge";
 
@@ -223,6 +223,15 @@ export function ScanResultView({ result, onRescan }: { result: ScanResult; onRes
                 <SiteContext ti={result.threat_intelligence} />
               </>
             )}
+            {(result.notices ?? []).map((n) => (
+              <div key={n.code} className="measure mt-5 flex gap-3 rounded-lg border border-neutral-line bg-neutral-soft p-4">
+                <Info size={18} className="mt-0.5 shrink-0 text-neutral" aria-hidden />
+                <div>
+                  <h3 className="text-[0.9375rem] font-bold text-text">{n.title}</h3>
+                  <p className="mt-1 text-[0.875rem] text-text-dim">{n.message}</p>
+                </div>
+              </div>
+            ))}
           </div>
           <div className="lg:border-l lg:border-border lg:pl-10">
             <ScoreScale

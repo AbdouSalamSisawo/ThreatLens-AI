@@ -74,6 +74,15 @@ class VerdictAdjustment(BaseModel):
     reason: str
 
 
+class ScanNotice(BaseModel):
+    """Something about the link that affects how to read the verdict. Never changes it."""
+
+    code: str  # click_identifier
+    title: str
+    message: str
+    score_without: int | None = None  # the model's score for the link without the noted part
+
+
 class ScanResult(BaseModel):
     scan_id: str
     url: str
@@ -87,6 +96,7 @@ class ScanResult(BaseModel):
     explanation: Explanation
     threat_intelligence: ThreatIntelligenceStatus
     verdict_adjustment: VerdictAdjustment | None = None
+    notices: list[ScanNotice] = Field(default_factory=list)
     model_version: str
     model_id: str
     selected_model: str

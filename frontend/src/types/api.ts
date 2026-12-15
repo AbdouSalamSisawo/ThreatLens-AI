@@ -56,6 +56,14 @@ export interface ThreatIntelligenceStatus {
 }
 
 /** Present when reputation context changed the model's band. */
+/** Something about the link that affects how to read the verdict. Never changes it. */
+export interface ScanNotice {
+  code: string;
+  title: string;
+  message: string;
+  score_without?: number | null;
+}
+
 export interface VerdictAdjustment {
   model_classification: Classification;
   reason: string;
@@ -81,6 +89,7 @@ export interface ScanResult {
   threat_intelligence: ThreatIntelligenceStatus;
   /** Missing on results saved before the reputation layer existed. */
   verdict_adjustment?: VerdictAdjustment | null;
+  notices?: ScanNotice[];
   model_version: string;
   model_id: string;
   selected_model: string;
