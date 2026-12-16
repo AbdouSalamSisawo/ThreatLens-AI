@@ -1,3 +1,5 @@
 # Development / test dependencies
 -r requirements.txt
 pytest>=8.0
+# Reference implementation for the boosted-tree attributions (tests/test_inference.py)
+shap==0.54.1

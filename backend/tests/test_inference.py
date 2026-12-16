@@ -207,3 +207,28 @@ def test_risk_interpretation_names_only_signals_in_the_verdict_direction():
 
     benign = risk_interpretation("likely_benign", False, 0.003, contributions, "tree_path_log_odds")
     assert "number of digit characters" in benign and "below 1%" in benign
+
+
+def test_boosting_attributions_match_shap_path_method():
+    """
+    Deep trees on noisy labels: the contributions and bias must equal SHAP's
+    path method (approximate=True), not just add up to the right total. A wrong
+    root value cancels in the total, so the exactness check cannot detect it.
+    """
+    import numpy as np
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    from app.services.explanation_service import contributions_for_boosting
+
+    shap = pytest.importorskip("shap")
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(1500, len(FEATURE_NAMES)))
+    y = (X[:, 0] + X[:, 1] * X[:, 2] + 0.5 * X[:, 3] + rng.normal(size=len(X)) > 0.4).astype(int)
+    clf = HistGradientBoostingClassifier(max_iter=40, max_leaf_nodes=31, min_samples_leaf=5, random_state=0).fit(X, y)
+    assert max(p[0].nodes["depth"].max() for p in clf._predictors) >= 4
+
+    rows = [contributions_for_boosting(clf, x) for x in X[:100]]
+    ours = np.array([[contrib.get(name, 0.0) for name in FEATURE_NAMES] for _, contrib in rows])
+    expected = shap.TreeExplainer(clf).shap_values(X[:100], approximate=True, check_additivity=False)
+    np.testing.assert_allclose(ours, expected, atol=1e-9)
+    assert rows[0][0] == pytest.approx(clf.decision_function(X).mean(), abs=1e-9)
