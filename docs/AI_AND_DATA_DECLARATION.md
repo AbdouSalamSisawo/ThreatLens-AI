@@ -94,7 +94,7 @@ This document discloses, honestly and completely, every external data source, AI
 - URL-only analysis; no page content, behaviour or reputation signals.
 - Uncalibrated probabilities; bands are decision aids, not measured risk.
 - Single-user prototype: no accounts, in-process rate limiting, local history only.
-- Model version 5.0.0 is a static snapshot; retraining required to track evolving phishing (recall on late-2026 OpenPhish URLs is about 71%, against 90% on the 2025 snapshot).
+- Model version 5.0.0 is a static snapshot; it misses more than one in four recent phishing URLs (recall on OpenPhish URLs from 27 November to 13 December 2026 is about 71%).
 
 ## 12. Human oversight
 

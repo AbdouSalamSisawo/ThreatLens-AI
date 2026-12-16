@@ -77,8 +77,8 @@ Every feature is computed on a **canonical URL**: scheme and host lower-cased, o
 | Add/remove trailing slash on home pages | **0%** flip (11–19% on raw URLs) | Same |
 | Random 5-fold split instead of domain-grouped | PR-AUC +0.032 | Random splits overstate performance through domain memorisation |
 | Dataset's official train/test split | PR-AUC +0.031; 49% of its test URLs share a domain with training | The official split leaks domains too |
-| OpenPhish feed, 300 URLs not in the corpus (2025 snapshot) | 90.0% flagged (deployed model) | Recall carries over to a later, independent feed |
-| OpenPhish feed, 927 URLs from 27 Nov – 13 Dec 2026 | 71.1% flagged (deployed model; in evaluation v5 69.5%, v3 69.6%) | Recent phishing URLs differ more from the 2020 corpus: drift, not caused by v5 |
+| OpenPhish feed, 300 URLs not in the corpus (snapshot of 29 October 2026) | 90.0% flagged (deployed model) | Optimistic: 121 of the 300 URLs are on one hosting domain, `pages.dev`. With corpus domains removed and at most three URLs per domain, v5's recall in evaluation is 80.5% (95% CI 73.1–87.1%) |
+| OpenPhish feed, 927 URLs from 27 Nov – 13 Dec 2026 | 71.1% flagged (deployed model; in evaluation v5 69.5%, v3 69.6%) | Sampled with at most three URLs per domain. Not caused by v5. Not comparable with the uncapped 90.0% above |
 | Majestic top 1,000 domains (`https://<domain>`) | 1.3% flagged (deployed model) | Mostly genuine login and content hosts of large platforms |
 
 **Previous versions for comparison:** v3.0.0 (the same model without the sign-in URLs) is in the table above. v4.0.0 (sign-in URLs at full weight) was rejected before deployment: false alarms on sign-in pages fell to 4.6% but recall fell 3.8 points. v2.0.0 (Extra Trees, 33 features) scored test PR-AUC 0.928, recall 0.771, OpenPhish 79% and Majestic 3.1%.
@@ -104,7 +104,7 @@ The backend shows the decomposition only when it reproduces the model's probabil
 - **Short look-alike domains.** Bare domains such as `google-apps[.]cz` carry little lexical evidence. FNR is 41% in the shortest length quartile, against 14% overall. A URL-only model cannot tell which brand a short domain imitates.
 - **Genuine sign-in pages, reduced but not solved.** In the corpus only 0.8% of legitimate URLs contain sign-in vocabulary, against 22.5% of phishing URLs, so v3 flagged about 84% of genuine sign-in pages (and Google's real sign-in URL at 0.96). v5 lowers this to about 20–23% on sites it never saw (Google's sign-in URL now scores 0.13), and the offline established-domain list removes most of the rest for the top 10,000 sites (see [reputation-layer.md](reputation-layer.md)). About one in five sign-in pages of smaller sites is still flagged.
 - **Phishing that imitates sign-in pages.** The price of v5: recall on phishing URLs with sign-in words fell from 95.8% to 89.6% on the test set. From the address alone, a genuine and a fake sign-in page can look nearly the same.
-- **Drift.** On OpenPhish URLs from late 2026 recall is about 71%, against 90% on the 2025 snapshot. The model needs recent training data.
+- **Recent phishing.** On OpenPhish URLs from 27 November to 13 December 2026 the model flags about 71%, so it misses more than one in four. An earlier version of this card compared this with 90% on the October snapshot and called the gap drift. That was wrong: the two sets are only weeks apart and were sampled differently, so the gap says nothing about change over time. Recall is lowest on bare home pages.
 - **One corpus from about 2020, balanced 50/50.** Real traffic is mostly legitimate, so precision in deployment will be lower.
 - **Rare red flags.** Punycode, non-standard ports, executable downloads and credentials-in-URL almost never occur in the corpus, so the model has barely learned them.
 - **Approximate domains.** Registrable domains use a small suffix list, not the full Public Suffix List.

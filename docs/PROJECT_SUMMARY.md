@@ -51,7 +51,7 @@ ThreatLens combines **automated detection with exact, per-prediction explanation
 
 - End-to-end scan flow verified through a real browser: submit → backend inference (55–60 ms) → explained result.
 - Held-out test performance of the deployed model (v5.0.0) on 2,110 URLs from unseen domains: PR-AUC 0.939 (95% CI 0.914–0.958), accuracy 87.9%, precision 87.9%, recall 84.5%, F1 86.2% (confusion matrix: TN 1,060, FP 109, FN 146, TP 795). The study model v3 scored PR-AUC 0.945 and recall 86.1%; v5 trades that for far fewer false alarms on genuine sign-in pages (83.6% to 19.4% on sites it never saw).
-- Out-of-source probes (deployed model): 90.0% recall proxy on 300 OpenPhish URLs (2025 snapshot) and 71.1% on 927 from late 2026; 1.3% false-positive rate on the 1,000 most-linked domains.
+- Out-of-source probes (deployed model): 90.0% recall proxy on 300 OpenPhish URLs (29 October 2026, many from one hosting domain) and 71.1% on 927 from 27 November to 13 December 2026 (at most three per domain); 1.3% false-positive rate on the 1,000 most-linked domains.
 - 120/120 automated backend tests passing; frontend production build succeeds; all eight pages render on desktop and mobile viewports.
 
 ## Limitations

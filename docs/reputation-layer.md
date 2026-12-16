@@ -99,7 +99,7 @@ An exploratory follow-up suggested that giving the added URLs a smaller training
 | Sign-in pages wrongly flagged (397 URLs of sites ranked above 10,000, never trained on) | 83.6% | 19.4% | at least 10 points lower | Yes |
 | Test PR-AUC | 0.945 | 0.939 | at most 0.010 lower | Yes |
 | Test recall | 86.1% | 84.5% | at most 2 points lower | Yes |
-| OpenPhish recall, 2025 snapshot (300) | 90.7% | 90.0% | at most 3 points lower | Yes |
+| OpenPhish recall, 29 Oct. 2026 snapshot (300) | 90.7% | 90.0% | at most 3 points lower | Yes |
 | OpenPhish recall, Nov.–Dec. 2026 (927) | 69.6% | 69.5% | at most 3 points lower | Yes |
 
 For the app as deployed (refit model plus this list), the 409 sign-in URLs of sites ranked above 10,000 are flagged **81.7%** of the time with v3 and **23.0%** with v5. The list covers none of these sites, so the gain is the model's.
