@@ -231,6 +231,10 @@ Details: [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md).
 | [docs/AI_AND_DATA_DECLARATION.md](docs/AI_AND_DATA_DECLARATION.md) | Data sources, licences, AI-tool disclosure |
 | [docs/PROJECT_SUMMARY.md](docs/PROJECT_SUMMARY.md) · [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Competition summary and live-demo flow |
 
+## Licence
+
+The code is under the [MIT licence](LICENSE). The photos and illustrations in `frontend/public/images/` are not covered (see [CREDITS.md](frontend/public/images/CREDITS.md)), and the training and evaluation data keep their own terms.
+
 ## Team
 
 Developed by a student team at the School of Computing & Informatics, Albukhary International University, for the MMC Upstart 2026 Catalyst competition.
