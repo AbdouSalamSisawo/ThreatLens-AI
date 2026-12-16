@@ -85,7 +85,7 @@ Every feature is computed on a **canonical URL**: scheme and host lower-cased, o
 
 ## 7. Output semantics
 
-- `predict_proba` gives an **estimated model probability** for the phishing class. It is well calibrated on the test set (v5: Brier 0.089, ECE 0.027), but it is not a measured probability of criminal activity.
+- `predict_proba` gives an **estimated model probability** for the phishing class. It is **not a calibrated probability**: no calibration step was applied, and it is not a measured probability of criminal activity. On the test set the scores are close to the observed phishing rates (v5: Brier 0.089, ECE 0.027), but that set is about half phishing. Real traffic has far less phishing, so the scores cannot be read as real-world risk.
 - Bands: `likely_benign` < 0.50 · `suspicious` 0.50–0.80 · `high_risk` ≥ 0.80 · *uncertain* flag at 0.35–0.65.
 - Observed phishing rate per band on the test set (measured for v3): high risk 95.3%, suspicious 70.7%, **likely benign 11.0%**. "Likely benign" is not "safe".
 - The uncertain flag fires on 11.2% of test URLs (v3); accuracy is 0.57 inside the band and 0.93 outside.
@@ -94,6 +94,8 @@ Every feature is computed on a **canonical URL**: scheme and host lower-cased, o
 ## 8. Explanations
 
 Exact decision-path decomposition in **log-odds**. Every tree node is given its expected output, the training-sample-weighted mean of the leaf values below it. Along the path a URL takes through each tree, each change in expected output is attributed to the feature that made the split, and the changes are summed over all 200 trees. The bias is the average log-odds of the training data. Then sigmoid(bias + Σ contributions) equals `predict_proba`: on 500 test URLs the maximum error was 0.0 (checked again for v5), and each feature's contribution averages to zero over the training data.
+
+Until 16 December 2026 the app computed a wrong expected output for the root of each tree. The contributions still added up to the right score, so the exactness check passed, but the first split of every tree was credited with the wrong amount. Scores and verdicts were not affected. A test now compares the contributions with the SHAP library's path method (`backend/tests/test_inference.py`).
 
 The backend shows the decomposition only when it reproduces the model's probability on that request. Rule-derived "observed characteristics" are always shown separately from model contributions.
 
