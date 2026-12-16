@@ -14,6 +14,6 @@ Supplied by the project owner for the "Why ThreatLens" cards on the landing page
 
 | File | Card |
 |---|---|
-| `card-explained.webp` | Explained, not just scored. Shows a real result from model 5.0.0 for `http://paypal.com.account-verify.example/webscr/login.php?cmd=_login`: score 99, top five log-odds contributions as returned by the API. |
+| `card-explained.webp` | Explained, not just scored. Shows a real result from model 5.0.0 for `http://paypal.com.account-verify.example/webscr/login.php?cmd=_login`: score 99, top five log-odds contributions as returned by the API (values redrawn on 16 December 2026 after the explanation fix). |
 | `card-never-opened.webp` | The link is never opened |
 | `card-evidence.webp` | Evidence, not proof |
